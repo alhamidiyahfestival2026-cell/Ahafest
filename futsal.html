@@ -978,18 +978,18 @@
     function statsHtml(i) {
       const { teams, matches } = DATA[currentCat];
       const st = calcStats(currentCat), me = st[i], g = groupOf(currentCat, i);
-      const cell = (label, val) => '<div class="bg-secondary/50 border border-emerald-700 rounded-lg py-2 text-center"><div class="text-white font-bold">' + val + '</div><div class="text-emerald-300 text-[10px] uppercase tracking-wide">' + label + '</div></div>';
+      const cell = (label, val) => '<div class="bg-secondary/50 border border-emerald-700 rounded-lg py-2 text-center"><div class="text-white font-bold">' + val + '</div><div class="text-emerald-300 text-[11px] uppercase tracking-wide">' + label + '</div></div>';
       let h = '<div class="bg-secondary/50 border border-accent/60 rounded-xl p-4 text-center">' +
         '<div class="text-emerald-300 text-xs uppercase tracking-wider">Poin' + (g ? ' · Grup ' + g : '') + '</div>' +
         '<div class="text-5xl font-bold text-accent leading-tight">' + me.pts + '</div></div>' +
-        '<div class="grid grid-cols-4 sm:grid-cols-7 gap-2">' +
-        cell('Main', me.p) + cell('M', me.w) + cell('S', me.d) + cell('K', me.l) + cell('GM', me.gf) + cell('GK', me.ga) + cell('SG', me.gf - me.ga) + '</div>';
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+        cell('Main', me.p) + cell('Menang', me.w) + cell('Seri', me.d) + cell('Kalah', me.l) + cell('Gol Masuk', me.gf) + cell('Gol Kemasukan', me.ga) + cell('Selisih Gol', me.gf - me.ga) + '</div>';
       if (g) {
         const ids = [];
         teams.forEach((t, k) => { if (groupOf(currentCat, k) === g) ids.push(k); });
         ids.sort((x, y) => st[y].pts - st[x].pts || (st[y].gf - st[y].ga) - (st[x].gf - st[x].ga) || st[y].gf - st[x].gf);
         h += '<div class="bg-secondary/50 border border-emerald-700 rounded-xl overflow-hidden"><div class="px-4 py-2 text-xs text-accent font-semibold uppercase tracking-wider border-b border-emerald-700">Klasemen Grup ' + g + '</div>' +
-          '<table class="w-full text-xs"><thead class="text-emerald-300"><tr><th class="text-left py-1.5 pl-4">Tim</th><th>Main</th><th>SG</th><th class="pr-4">Poin</th></tr></thead><tbody>' +
+          '<table class="w-full text-xs"><thead class="text-emerald-300"><tr><th class="text-left py-1.5 pl-4">Tim</th><th>Main</th><th>Selisih Gol</th><th class="pr-4">Poin</th></tr></thead><tbody>' +
           ids.map((k) => '<tr class="' + (k === i ? 'bg-accent/20 font-bold text-white' : 'text-emerald-100') + '"><td class="text-left py-1.5 pl-4">' + teams[k].name + '</td><td class="text-center">' + st[k].p + '</td><td class="text-center">' + (st[k].gf - st[k].ga) + '</td><td class="text-center pr-4">' + st[k].pts + '</td></tr>').join('') +
           '</tbody></table></div>';
       }
