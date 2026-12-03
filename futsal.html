@@ -252,11 +252,11 @@
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "SDN BEJI 3",
+            "name": "BEJI 3",
             "logo": "https://i.imgur.com/l3hqWow.png"
           },
           {
-            "name": "SDN 1 CIGANJUR",
+            "name": "1 CIGANJUR",
             "logo": "https://i.imgur.com/uz8hpXk.png"
           },
           {
@@ -268,19 +268,19 @@
             "logo": "https://i.imgur.com/EPKoyUR.png"
           },
           {
-            "name": "SDN TANAH BARU 2",
+            "name": "TANAH BARU 2",
             "logo": "https://i.imgur.com/OgozWb8.png"
           },
           {
-            "name": "SDN KUKUSAN A",
+            "name": "KUKUSAN A",
             "logo": "https://imgur.com/fYXZd3v.png"
           },
           {
-            "name": "SDN KUKUSAN B",
+            "name": "KUKUSAN B",
             "logo": "https://imgur.com/fYXZd3v.png"
           },
           {
-            "name": "SDN MAMPANG 2",
+            "name": "MAMPANG 2",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
@@ -312,7 +312,7 @@
           {
             "a": 9,
             "b": 0,
-            "date": "selasa",
+            "date": "Senin",
             "time": "08.00 - 08.20",
             "score": "-",
             "venue": "Indoor"
@@ -444,11 +444,11 @@
           },
           {
             "name": "SMPN 1 DEPOK B",
-            "logo": "https://imgur.com/x3f92oY.png"
+            "logo": "https://imgur.com/x3f92oY.PNG"
           },
           {
             "name": "SMPIF AL-FIKRI DEPOK",
-            "logo": "https://imgur.com/lEwPtNq.png"
+            "logo": "https://imgur.com/lEwPtNq.PNG"
           },
           {
             "name": "SMP TUGU IBU 1",
@@ -504,7 +504,7 @@
           },
           {
             "name": "SMPN 1 DEPOK A",
-            "logo": "https://imgur.com/x3f92oY.png"
+            "logo": "https://imgur.com/x3f92oY.PNG"
           },
           {
             "name": "MTS AL-HAMIDIYAH B",
@@ -749,7 +749,7 @@
           },
           {
             "name": "MA AL AMANAH",
-            "logo": "https://imgur.com/r1VzwL6.png"
+            "logo": "https://imgur.com/r1VzwL6.PNG"
           },
           {
             "name": "MA AL-HAMIDIYAH",
@@ -781,7 +781,7 @@
           },
           {
             "name": "MA AL AMANAH",
-            "logo": "https://imgur.com/r1VzwL6.png"
+            "logo": "https://imgur.com/r1VzwL6.PNG"
           },
           {
             "name": "SMK SETIA NEGARA B",
@@ -789,7 +789,7 @@
           },
           {
             "name": "SMAN 9 DEPOK",
-            "logo": "https://imgur.com/rgfttHq.png"
+            "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
             "name": "MA ISLAMIYAH",
@@ -801,7 +801,7 @@
           },
           {
             "name": "MA HIDAYATULLAH",
-            "logo": "https://imgur.com/3Vvc0zT.png"
+            "logo": "https://imgur.com/3Vvc0zT.PNG"
           },
           {
             "name": "MAN 24 JAKARTA A",
@@ -1086,13 +1086,57 @@
       ).join('');
     }
 
+    /* ===== POIN & KLASEMEN (otomatis dari skor; menang 3, seri 1, kalah 0) ===== */
+    function calcStats(cat) {
+      const { teams, matches } = DATA[cat];
+      const s = teams.map(() => ({ p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }));
+      matches.forEach((m) => {
+        if (m.a == null) return;
+        const r = /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(m.score || '');
+        if (!r) return;
+        const x = +r[1], y = +r[2], A = s[m.a], B = s[m.b];
+        A.p++; B.p++; A.gf += x; A.ga += y; B.gf += y; B.ga += x;
+        if (x > y) { A.w++; A.pts += 3; B.l++; }
+        else if (x < y) { B.w++; B.pts += 3; A.l++; }
+        else { A.d++; B.d++; A.pts++; B.pts++; }
+      });
+      return s;
+    }
+
+    function groupOf(cat, i) {
+      const m = DATA[cat].matches.find((x) => x.group && (x.a === i || x.b === i));
+      return m ? m.group : null;
+    }
+
+    function statsHtml(i) {
+      const { teams, matches } = DATA[currentCat];
+      const st = calcStats(currentCat), me = st[i], g = groupOf(currentCat, i);
+      const cell = (label, val) => '<div class="bg-secondary/50 border border-emerald-700 rounded-lg py-2 text-center"><div class="text-white font-bold">' + val + '</div><div class="text-emerald-300 text-[10px] uppercase tracking-wide">' + label + '</div></div>';
+      let h = '<div class="bg-secondary/50 border border-accent/60 rounded-xl p-4 text-center">' +
+        '<div class="text-emerald-300 text-xs uppercase tracking-wider">Poin' + (g ? ' · Grup ' + g : '') + '</div>' +
+        '<div class="text-5xl font-bold text-accent leading-tight">' + me.pts + '</div></div>' +
+        '<div class="grid grid-cols-4 sm:grid-cols-7 gap-2">' +
+        cell('Main', me.p) + cell('M', me.w) + cell('S', me.d) + cell('K', me.l) + cell('GM', me.gf) + cell('GK', me.ga) + cell('SG', me.gf - me.ga) + '</div>';
+      if (g) {
+        const ids = [];
+        teams.forEach((t, k) => { if (groupOf(currentCat, k) === g) ids.push(k); });
+        ids.sort((x, y) => st[y].pts - st[x].pts || (st[y].gf - st[y].ga) - (st[x].gf - st[x].ga) || st[y].gf - st[x].gf);
+        h += '<div class="bg-secondary/50 border border-emerald-700 rounded-xl overflow-hidden"><div class="px-4 py-2 text-xs text-accent font-semibold uppercase tracking-wider border-b border-emerald-700">Klasemen Grup ' + g + '</div>' +
+          '<table class="w-full text-xs"><thead class="text-emerald-300"><tr><th class="text-left py-1.5 pl-4">Tim</th><th>Main</th><th>SG</th><th class="pr-4">Poin</th></tr></thead><tbody>' +
+          ids.map((k) => '<tr class="' + (k === i ? 'bg-accent/20 font-bold text-white' : 'text-emerald-100') + '"><td class="text-left py-1.5 pl-4">' + teams[k].name + '</td><td class="text-center">' + st[k].p + '</td><td class="text-center">' + (st[k].gf - st[k].ga) + '</td><td class="text-center pr-4">' + st[k].pts + '</td></tr>').join('') +
+          '</tbody></table></div>';
+      }
+      return h + '<p class="text-emerald-400 text-[11px]">Poin dihitung otomatis dari skor yang diisi: menang 3, seri 1, kalah 0.</p>' +
+        '<h4 class="text-accent text-sm font-semibold pt-1">Jadwal Pertandingan</h4>';
+    }
+
     let lastFocus = null;
     function openTeam(i) {
       const { teams, matches } = DATA[currentCat];
       const mine = matches.filter((m) => m.a === i || m.b === i);
       document.getElementById('modalTitle').textContent = teams[i].name;
       document.getElementById('modalSub').textContent = 'Kategori ' + currentCat;
-      document.getElementById('modalBody').innerHTML = mine.length ? mine.map((m) => {
+      const matchesHtml = mine.length ? mine.map((m) => {
         const opp = teams[m.a === i ? m.b : m.a].name;
         return '<div class="bg-secondary/50 border border-emerald-700 rounded-xl p-4">' +
           '<div class="flex justify-between items-center gap-3"><span class="font-semibold">vs ' + opp + '</span>' +
@@ -1102,6 +1146,7 @@
           '<span><i class="fas fa-clock mr-1"></i>' + m.time + '</span>' +
           '<span><i class="fas fa-location-dot mr-1"></i>' + m.venue + '</span></div></div>';
       }).join('') : '<p class="text-emerald-300 text-sm">Belum ada jadwal untuk tim ini.</p>';
+      document.getElementById('modalBody').innerHTML = (currentCat !== 'SD' ? statsHtml(i) : '') + matchesHtml;
       lastFocus = document.activeElement;
       document.getElementById('teamModal').classList.add('open');
       document.body.style.overflow = 'hidden';
