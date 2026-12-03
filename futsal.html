@@ -234,18 +234,38 @@
        - matches : a & b = nomor urut tim (0 = tim pertama, dst)
                    date, time, score (contoh '2 - 1'), venue
        ===================================================== */
-    // Catatan: 'group' bersifat opsional (tampil sebagai label Grup).
+    // Opsional: 'group' = label Grup; 'text' = teks bebas (mis. 'Win 1 vs Win 2') menggantikan a & b.
     // Contoh isi jadwal: { a: 0, b: 1, date: '10 Jan 2026', time: '08.00', score: '-', venue: 'Lapangan A' }
     const DATA = {
       "SD": {
         "teams": [
           {
-            "name": "1 CIGANJUR",
-            "logo": "https://i.imgur.com/uz8hpXk.png"
+            "name": "MI PKP JIS A",
+            "logo": "https://i.imgur.com/Cpc49OB.png"
+          },
+          {
+            "name": "MI PKP JIS B",
+            "logo": "https://i.imgur.com/Cpc49OB.png"
           },
           {
             "name": "SDN BEJI 6",
             "logo": "https://i.imgur.com/aYj0llx.png"
+          },
+          {
+            "name": "BEJI 3",
+            "logo": "https://i.imgur.com/l3hqWow.png"
+          },
+          {
+            "name": "1 CIGANJUR",
+            "logo": "https://i.imgur.com/uz8hpXk.png"
+          },
+          {
+            "name": "SDN CIPEDAK 03 A",
+            "logo": "https://i.imgur.com/EPKoyUR.png"
+          },
+          {
+            "name": "SDN CIPEDAK 03 B",
+            "logo": "https://i.imgur.com/EPKoyUR.png"
           },
           {
             "name": "TANAH BARU 2",
@@ -253,15 +273,11 @@
           },
           {
             "name": "KUKUSAN A",
-            "logo": "https://i.imgur.com/aYj0llx.png"
+            "logo": "https://imgur.com/fYXZd3v.png"
           },
           {
             "name": "KUKUSAN B",
-            "logo": "https://i.imgur.com/aYj0llx.png"
-          },
-          {
-            "name": "BEJI 3",
-            "logo": "https://i.imgur.com/l3hqWow.png"
+            "logo": "https://imgur.com/fYXZd3v.png"
           },
           {
             "name": "MAMPANG 2",
@@ -276,16 +292,8 @@
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "MI PKP JIS A",
-            "logo": "https://i.imgur.com/Cpc49OB.png"
-          },
-          {
-            "name": "MI PKP JIS B",
-            "logo": "https://i.imgur.com/Cpc49OB.png"
-          },
-          {
             "name": "SDIT AL-HAMIDIYAH",
-            "logo": "https://i.imgur.com/aYj0llx.png"
+            "logo": "https://imgur.com/fSjzqtH.png"
           },
           {
             "name": "SDN MERUYUNG",
@@ -296,113 +304,223 @@
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "SDN CIPEDAK 03 A",
-            "logo": "https://i.imgur.com/EPKoyUR.png"
-          },
-          {
-            "name": "SDN CIPEDAK 03 B",
-            "logo": "https://i.imgur.com/EPKoyUR.png"
+            "name": "MI DARUL FALAH 2",
+            "logo": "https://i.imgur.com/RD3LteC.png"
           }
         ],
-        "matches": []
+        "matches": [
+          {
+            "a": 9,
+            "b": 0,
+            "date": "Senin",
+            "time": "08.00 - 08.20",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "a": 13,
+            "b": 14,
+            "date": "Senin",
+            "time": "08.30 - 08.50",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "a": 3,
+            "b": 10,
+            "date": "Senin",
+            "time": "09.00 - 09.20",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "a": 4,
+            "b": 6,
+            "date": "Senin",
+            "time": "09.30 - 09.50",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "a": 7,
+            "b": 12,
+            "date": "Senin",
+            "time": "10.00 - 10.20",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "a": 16,
+            "b": 15,
+            "date": "Senin",
+            "time": "10.30 - 10.50",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "a": 5,
+            "b": 11,
+            "date": "Senin",
+            "time": "11.00 - 11.20",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "a": 8,
+            "b": 1,
+            "date": "Senin",
+            "time": "11.30 - 11.50",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "text": "Win 1 vs Win 2",
+            "date": "Senin",
+            "time": "13.00 - 13.20",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "text": "Win 3 vs Win 4",
+            "date": "Senin",
+            "time": "13.30 - 13.50",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "text": "Win 5 vs Win 6",
+            "date": "Senin",
+            "time": "14.00 - 14.20",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "text": "Win 7 vs Win 8",
+            "date": "Senin",
+            "time": "14.30 - 14.50",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "text": "Win 1.2 vs Win 2.2",
+            "date": "Senin",
+            "time": "15.30 - 15.50",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "text": "Win 3.2 vs Win 4.2",
+            "date": "Senin",
+            "time": "16.00 - 16.20",
+            "score": "-",
+            "venue": "Indoor"
+          },
+          {
+            "text": "Win 1.3 vs Win 2.3",
+            "date": "Senin",
+            "time": "16.30 - 16.50",
+            "score": "-",
+            "venue": "Indoor"
+          }
+        ]
       },
       "SMP": {
         "teams": [
           {
-            "name": "5 DEPOK B",
+            "name": "SMPN 5 DEPOK B",
             "logo": "https://i.imgur.com/OduVWl7.png"
           },
           {
-            "name": "SMPI AHA A",
+            "name": "SMPIT AL-HAMIDIYAH A",
+            "logo": "https://imgur.com/fSjzqtH.png"
+          },
+          {
+            "name": "PESANTREN CENDIKIA AMANAH",
+            "logo": "https://imgur.com/ItI3xIx.png"
+          },
+          {
+            "name": "PONPES NIDZOMUL KARIM",
+            "logo": "https://imgur.com/CLsvYlK.png"
+          },
+          {
+            "name": "SMPN 1 DEPOK B",
+            "logo": "https://imgur.com/x3f92oY.PNG"
+          },
+          {
+            "name": "SMPIF AL-FIKRI DEPOK",
+            "logo": "https://imgur.com/lEwPtNq.PNG"
+          },
+          {
+            "name": "SMP TUGU IBU 1",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "CENDIKIA A",
-            "logo": "https://i.imgur.com/aYj0llx.png"
-          },
-          {
-            "name": "ANIZHOMUL",
-            "logo": "https://i.imgur.com/aYj0llx.png"
-          },
-          {
-            "name": "SMP 1 DEPOK B",
-            "logo": "https://i.imgur.com/aYj0llx.png"
-          },
-          {
-            "name": "AL FIKRI",
-            "logo": "https://i.imgur.com/aYj0llx.png"
-          },
-          {
-            "name": "TUGIB 1",
-            "logo": "https://i.imgur.com/aYj0llx.png"
-          },
-          {
-            "name": "AL KHAIRIYAH",
+            "name": "MTS AL-KHAIRIYAH",
             "logo": "https://i.imgur.com/u03tvfL.png"
           },
           {
-            "name": "30 DEPOK B",
+            "name": "SMPN 30 DEPOK B",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "5 DEPOK A",
+            "name": "SMPN 5 DEPOK A",
             "logo": "https://i.imgur.com/OduVWl7.png"
           },
           {
-            "name": "258 JAKARTA",
+            "name": "SMPN 258 JAKARTA",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "DD",
+            "name": "SMP DIANDIDAKTIKA",
+            "logo": "https://imgur.com/LHHKH1O.png"
+          },
+          {
+            "name": "SMPN 242 JAKARTA A",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "242 JAKARTA",
+            "name": "SMPN 21 DEPOK A",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "21 DEPOK A",
+            "name": "SMPI AL-ISTIQOMAH",
+            "logo": "https://i.imgur.com/5YSAl25.png"
+          },
+          {
+            "name": "SMP PRISMA",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "ALISTI",
+            "name": "SMPN 21 DEPOK B",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "PRISMA",
+            "name": "SMPN 242 JAKARTA B",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "21 DEPOK B",
-            "logo": "https://i.imgur.com/aYj0llx.png"
-          },
-          {
-            "name": "242 JAKARTA B",
-            "logo": "https://i.imgur.com/aYj0llx.png"
-          },
-          {
-            "name": "YUSUFIYAH",
+            "name": "SMP AL-YUSUFIYAH",
             "logo": "https://imgur.com/K8ovyG3.png"
           },
           {
-            "name": "1 DEPOK A",
+            "name": "SMPN 1 DEPOK A",
+            "logo": "https://imgur.com/x3f92oY.PNG"
+          },
+          {
+            "name": "MTS AL-HAMIDIYAH B",
+            "logo": "https://imgur.com/fSjzqtH.png"
+          },
+          {
+            "name": "SMPIT AL-HARAKI",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "MTS AHA B",
+            "name": "SMPN 30 DEPOK A",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "AL HARAKI",
-            "logo": "https://i.imgur.com/aYj0llx.png"
-          },
-          {
-            "name": "30 DEPOK A",
-            "logo": "https://i.imgur.com/aYj0llx.png"
-          },
-          {
-            "name": "MTS AHA A",
-            "logo": "https://i.imgur.com/aYj0llx.png"
+            "name": "MTS AL-HAMIDIYAH A",
+            "logo": "https://imgur.com/fSjzqtH.png"
           }
         ],
         "matches": [
@@ -411,7 +529,7 @@
             "b": 1,
             "group": "A",
             "date": "Sabtu",
-            "time": "09.00 - 09.20",
+            "time": "08.00 - 08.20",
             "score": "-",
             "venue": "Indoor"
           },
@@ -420,7 +538,7 @@
             "b": 5,
             "group": "B",
             "date": "Sabtu",
-            "time": "09.25 - 09.45",
+            "time": "08.30 - 08.50",
             "score": "-",
             "venue": "Indoor"
           },
@@ -429,7 +547,7 @@
             "b": 3,
             "group": "A",
             "date": "Sabtu",
-            "time": "09.50 - 10.10",
+            "time": "09.00 - 09.20",
             "score": "-",
             "venue": "Indoor"
           },
@@ -438,7 +556,7 @@
             "b": 7,
             "group": "B",
             "date": "Sabtu",
-            "time": "10.15 - 10.35",
+            "time": "09.30 - 09.50",
             "score": "-",
             "venue": "Indoor"
           },
@@ -447,7 +565,7 @@
             "b": 6,
             "group": "B",
             "date": "Sabtu",
-            "time": "10.40 - 11.00",
+            "time": "10.00 - 10.20",
             "score": "-",
             "venue": "Indoor"
           },
@@ -456,7 +574,7 @@
             "b": 9,
             "group": "C",
             "date": "Sabtu",
-            "time": "11.05 - 11.25",
+            "time": "10.30 - 10.50",
             "score": "-",
             "venue": "Indoor"
           },
@@ -465,7 +583,7 @@
             "b": 13,
             "group": "D",
             "date": "Sabtu",
-            "time": "11.30 - 11.50",
+            "time": "11.00 - 11.20",
             "score": "-",
             "venue": "Indoor"
           },
@@ -474,7 +592,7 @@
             "b": 11,
             "group": "C",
             "date": "Sabtu",
-            "time": "13.00 - 13.20",
+            "time": "11.30 - 11.50",
             "score": "-",
             "venue": "Indoor"
           },
@@ -483,7 +601,7 @@
             "b": 15,
             "group": "D",
             "date": "Sabtu",
-            "time": "13.25 - 13.45",
+            "time": "13.00 - 13.20",
             "score": "-",
             "venue": "Indoor"
           },
@@ -492,7 +610,7 @@
             "b": 10,
             "group": "C",
             "date": "Sabtu",
-            "time": "13.50 - 14.10",
+            "time": "13.30 - 13.50",
             "score": "-",
             "venue": "Indoor"
           },
@@ -501,7 +619,7 @@
             "b": 14,
             "group": "D",
             "date": "Sabtu",
-            "time": "14.15 - 14.35",
+            "time": "14.00 - 14.20",
             "score": "-",
             "venue": "Indoor"
           },
@@ -519,7 +637,7 @@
             "b": 21,
             "group": "F",
             "date": "Minggu",
-            "time": "08.25 - 08.45",
+            "time": "08.30 - 08.50",
             "score": "-",
             "venue": "Indoor"
           },
@@ -537,7 +655,7 @@
             "b": 23,
             "group": "F",
             "date": "Minggu",
-            "time": "09.25 - 09.45",
+            "time": "09.30 - 09.50",
             "score": "-",
             "venue": "Indoor"
           },
@@ -546,7 +664,7 @@
             "b": 18,
             "group": "E",
             "date": "Minggu",
-            "time": "09.50 - 10.10",
+            "time": "10.00 - 10.20",
             "score": "-",
             "venue": "Indoor"
           },
@@ -555,7 +673,7 @@
             "b": 3,
             "group": "A",
             "date": "Minggu",
-            "time": "11.05 - 11.25",
+            "time": "11.30 - 11.50",
             "score": "-",
             "venue": "Indoor"
           },
@@ -564,7 +682,7 @@
             "b": 7,
             "group": "B",
             "date": "Minggu",
-            "time": "11.30 - 11.50",
+            "time": "13.00 - 13.20",
             "score": "-",
             "venue": "Indoor"
           },
@@ -573,7 +691,7 @@
             "b": 10,
             "group": "C",
             "date": "Minggu",
-            "time": "13.00 - 13.20",
+            "time": "13.30 - 13.50",
             "score": "-",
             "venue": "Indoor"
           },
@@ -582,7 +700,7 @@
             "b": 14,
             "group": "D",
             "date": "Minggu",
-            "time": "13.25 - 13.45",
+            "time": "14.00 - 14.20",
             "score": "-",
             "venue": "Indoor"
           },
@@ -591,7 +709,7 @@
             "b": 11,
             "group": "C",
             "date": "Minggu",
-            "time": "13.50 - 14.10",
+            "time": "14.30 - 14.50",
             "score": "-",
             "venue": "Indoor"
           },
@@ -600,7 +718,7 @@
             "b": 15,
             "group": "D",
             "date": "Minggu",
-            "time": "14.15 - 14.35",
+            "time": "15.30 - 15.50",
             "score": "-",
             "venue": "Indoor"
           },
@@ -609,7 +727,7 @@
             "b": 3,
             "group": "A",
             "date": "Minggu",
-            "time": "14.40 - 15.00",
+            "time": "16.00 - 16.20",
             "score": "-",
             "venue": "Indoor"
           }
@@ -618,59 +736,59 @@
       "SMA": {
         "teams": [
           {
-            "name": "PRI B",
+            "name": "SMK PRISMA B",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "6 DEPOK",
+            "name": "SMAN 6 DEPOK A",
             "logo": "https://imgur.com/mg53uho.png"
           },
           {
-            "name": "SAHA ARRIDHO",
+            "name": "MA AR-RIDHA",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "MA AL-AMANAH",
-            "logo": "https://i.imgur.com/aYj0llx.png"
+            "name": "MA AL AMANAH",
+            "logo": "https://imgur.com/r1VzwL6.PNG"
           },
           {
-            "name": "MA AHA B",
-            "logo": "https://i.imgur.com/aYj0llx.png"
+            "name": "MA AL-HAMIDIYAH",
+            "logo": "https://imgur.com/fSjzqtH.png"
           },
           {
             "name": "SMK WISATA INDO",
             "logo": "https://i.imgur.com/HmxeDCn.png"
           },
           {
-            "name": "PRI A",
+            "name": "SMK PRISMA A",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "YADIKA 12",
+            "name": "SMK YADIKA 12",
             "logo": "https://i.imgur.com/6cxLhvH.png"
           },
           {
-            "name": "6 DEPOK B",
+            "name": "SMAN 6 DEPOK B",
             "logo": "https://imgur.com/mg53uho.png"
           },
           {
-            "name": "DIAN DIDAKTIKA",
+            "name": "SMAI DIAN DIDAKTIKA",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "5 DEPOK",
+            "name": "SMAN 5 DEPOK",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
             "name": "MA AL AMANAH",
-            "logo": "https://i.imgur.com/aYj0llx.png"
+            "logo": "https://imgur.com/r1VzwL6.PNG"
           },
           {
-            "name": "SETIA NEGARA",
-            "logo": "https://i.imgur.com/aYj0llx.png"
+            "name": "SMK SETIA NEGARA B",
+            "logo": "https://imgur.com/Sa7uuVE.png"
           },
           {
-            "name": "9 DEPOK",
+            "name": "SMAN 9 DEPOK",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
@@ -678,43 +796,43 @@
             "logo": "https://i.imgur.com/tlDK2No.png"
           },
           {
-            "name": "CITRA NEGARA",
+            "name": "SMK CITRA NEGARA",
             "logo": "https://i.imgur.com/CIJSuy9.png"
           },
           {
             "name": "MA HIDAYATULLAH",
-            "logo": "https://i.imgur.com/aYj0llx.png"
+            "logo": "https://imgur.com/3Vvc0zT.PNG"
           },
           {
-            "name": "24 JAKARTA A",
+            "name": "MAN 24 JAKARTA A",
             "logo": "https://i.imgur.com/GusulHj.png"
           },
           {
-            "name": "AL HARAKI",
+            "name": "SMAIT AL-HARAKI",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "MADINATUL QURA",
+            "name": "SMAIT MADINATUL QURAN",
             "logo": "https://i.imgur.com/Cso790O.png"
           },
           {
-            "name": "24 JAKARTA B",
+            "name": "MAN 24 JAKARTA B",
             "logo": "https://i.imgur.com/GusulHj.png"
           },
           {
-            "name": "STINLE A",
-            "logo": "https://i.imgur.com/aYj0llx.png"
+            "name": "SMK SETIA NEGARA A",
+            "logo": "https://imgur.com/Sa7uuVE.png"
           },
           {
-            "name": "WILDAN 8",
+            "name": "SMA AL-WILDAN 8 ISLAMIC",
             "logo": "https://i.imgur.com/q6RMRLZ.png"
           },
           {
-            "name": "62 JAKARTA",
+            "name": "SMK 62 JAKARTA",
             "logo": "https://i.imgur.com/aYj0llx.png"
           },
           {
-            "name": "BINTARA",
+            "name": "SMA BINTARA",
             "logo": "https://i.imgur.com/aYj0llx.png"
           }
         ],
@@ -724,7 +842,7 @@
             "b": 1,
             "group": "A",
             "date": "Sabtu",
-            "time": "09.00 - 09.20",
+            "time": "08.00 - 08.20",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -733,7 +851,7 @@
             "b": 5,
             "group": "B",
             "date": "Sabtu",
-            "time": "09.25 - 09.45",
+            "time": "08.30 - 08.50",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -742,7 +860,7 @@
             "b": 3,
             "group": "A",
             "date": "Sabtu",
-            "time": "09.50 - 10.10",
+            "time": "09.00 - 09.20",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -751,7 +869,7 @@
             "b": 7,
             "group": "B",
             "date": "Sabtu",
-            "time": "10.15 - 10.35",
+            "time": "09.30 - 09.50",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -760,7 +878,7 @@
             "b": 6,
             "group": "B",
             "date": "Sabtu",
-            "time": "10.40 - 11.00",
+            "time": "10.00 - 10.20",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -769,7 +887,7 @@
             "b": 9,
             "group": "C",
             "date": "Sabtu",
-            "time": "11.05 - 11.25",
+            "time": "10.30 - 10.50",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -778,7 +896,7 @@
             "b": 13,
             "group": "D",
             "date": "Sabtu",
-            "time": "11.30 - 11.50",
+            "time": "11.00 - 11.20",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -787,7 +905,7 @@
             "b": 11,
             "group": "C",
             "date": "Sabtu",
-            "time": "13.00 - 13.20",
+            "time": "11.30 - 11.50",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -796,7 +914,7 @@
             "b": 15,
             "group": "D",
             "date": "Sabtu",
-            "time": "13.25 - 13.45",
+            "time": "13.00 - 13.20",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -805,7 +923,7 @@
             "b": 10,
             "group": "C",
             "date": "Sabtu",
-            "time": "13.50 - 14.10",
+            "time": "13.30 - 13.50",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -814,7 +932,7 @@
             "b": 14,
             "group": "D",
             "date": "Sabtu",
-            "time": "14.15 - 14.35",
+            "time": "14.00 - 14.20",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -832,7 +950,7 @@
             "b": 5,
             "group": "B",
             "date": "Minggu",
-            "time": "08.25 - 08.45",
+            "time": "08.30 - 08.50",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -850,7 +968,7 @@
             "b": 7,
             "group": "B",
             "date": "Minggu",
-            "time": "09.25 - 09.45",
+            "time": "09.30 - 09.50",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -859,7 +977,7 @@
             "b": 6,
             "group": "B",
             "date": "Minggu",
-            "time": "09.50 - 10.10",
+            "time": "10.00 - 10.20",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -868,7 +986,7 @@
             "b": 9,
             "group": "C",
             "date": "Minggu",
-            "time": "10.15 - 10.35",
+            "time": "10.30 - 10.50",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -877,7 +995,7 @@
             "b": 13,
             "group": "D",
             "date": "Minggu",
-            "time": "10.40 - 11.00",
+            "time": "11.00 - 11.20",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -886,7 +1004,7 @@
             "b": 11,
             "group": "C",
             "date": "Minggu",
-            "time": "11.05 - 11.25",
+            "time": "11.30 - 11.50",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -895,7 +1013,7 @@
             "b": 15,
             "group": "D",
             "date": "Minggu",
-            "time": "11.30 - 11.50",
+            "time": "13.00 - 13.20",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -904,7 +1022,7 @@
             "b": 10,
             "group": "C",
             "date": "Minggu",
-            "time": "13.00 - 13.20",
+            "time": "13.30 - 13.50",
             "score": "-",
             "venue": "Outdoor"
           },
@@ -913,7 +1031,7 @@
             "b": 14,
             "group": "D",
             "date": "Minggu",
-            "time": "13.25 - 13.45",
+            "time": "14.00 - 14.20",
             "score": "-",
             "venue": "Outdoor"
           }
@@ -954,7 +1072,7 @@
       }
       document.getElementById('jadwalBody').innerHTML = matches.map((m, n) =>
         '<tr><td>' + (n + 1) + '</td><td>' + m.date + '</td><td>' + m.time + '</td><td>' +
-        (m.group ? '<span class="text-emerald-400 text-xs mr-2">Grup ' + m.group + '</span>' : '') + link(m.a) + ' vs ' + link(m.b) + '</td><td>' + m.score + '</td><td>' + m.venue + '</td></tr>'
+        (m.text ? m.text : (m.group ? '<span class="text-emerald-400 text-xs mr-2">Grup ' + m.group + '</span>' : '') + link(m.a) + ' vs ' + link(m.b)) + '</td><td>' + m.score + '</td><td>' + m.venue + '</td></tr>'
       ).join('');
     }
 
