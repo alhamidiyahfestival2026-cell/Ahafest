@@ -53,6 +53,16 @@
     .cat-btn:not(.active) { background: rgba(6, 95, 70, 0.4); color: #a7f3d0; border: 1px solid #047857; }
     .cat-btn:not(.active):hover { border-color: #f59e0b; color: #f59e0b; }
 
+    /* ===== LOGO TIM (ukuran seragam) ===== */
+    .logo-wrap { width: 96px; height: 96px; flex: none; border-radius: 9999px; background: #fff; padding: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55), 0 8px 20px rgba(0, 0, 0, 0.25); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .logo-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .card-hover:hover .logo-wrap { transform: scale(1.06); box-shadow: 0 0 0 3px #f59e0b, 0 10px 24px rgba(0, 0, 0, 0.35); }
+    .logo-wrap.logo-sm { width: 52px; height: 52px; padding: 6px; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.6); }
+
+    /* ===== PENCARIAN ===== */
+    #teamSearch::-webkit-search-cancel-button { display: none; }
+    mark.hl { background: rgba(245, 158, 11, 0.35); color: #fff; border-radius: 3px; padding: 0 2px; }
+
     /* ===== TEAM LINK & MODAL ===== */
     .team-link { color: #fcd34d; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; cursor: pointer; }
     .team-link:hover { color: #fff; }
@@ -155,11 +165,27 @@
       </div>
 
       <!-- Kategori (berlaku untuk Jadwal & Tim) -->
-      <div class="flex justify-center items-center gap-2 mb-8 scroll-reveal flex-wrap" role="group" aria-label="Kategori">
+      <div class="flex justify-center items-center gap-2 mb-6 scroll-reveal flex-wrap" role="group" aria-label="Kategori">
         <span class="text-emerald-300 text-sm mr-1">Kategori:</span>
         <button id="catBtn-SD" onclick="setCategory('SD')" class="cat-btn active font-semibold py-1.5 px-5 rounded-lg text-sm">SD</button>
         <button id="catBtn-SMP" onclick="setCategory('SMP')" class="cat-btn font-semibold py-1.5 px-5 rounded-lg text-sm">SMP</button>
         <button id="catBtn-SMA" onclick="setCategory('SMA')" class="cat-btn font-semibold py-1.5 px-5 rounded-lg text-sm">SMA</button>
+      </div>
+
+      <!-- Pencarian tim / sekolah (berlaku untuk Jadwal & Tim) -->
+      <div class="max-w-md mx-auto mb-8 scroll-reveal">
+        <div class="relative">
+          <i class="fas fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-emerald-300 pointer-events-none"></i>
+          <input id="teamSearch" type="search" autocomplete="off" spellcheck="false" aria-label="Cari nama sekolah atau tim"
+            placeholder="Cari nama sekolah / tim..."
+            oninput="setQuery(this.value)"
+            class="w-full bg-secondary/50 border border-emerald-700 rounded-full py-2.5 pl-11 pr-11 text-sm text-white placeholder-emerald-400 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent backdrop-blur-sm">
+          <button id="searchClear" type="button" onclick="clearSearch()" aria-label="Hapus pencarian"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-emerald-300 hover:text-white hover:bg-white/10 flex items-center justify-center">
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
+        <p id="searchInfo" class="text-center text-emerald-300 text-xs mt-2 min-h-[1rem]" aria-live="polite"></p>
       </div>
 
       <!-- Panel: Jadwal -->
@@ -187,9 +213,12 @@
   <div id="teamModal" class="fixed inset-0 z-[60] items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onclick="if(event.target===this)closeTeam()" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card bg-primary border border-emerald-600 rounded-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto shadow-2xl">
       <div class="flex items-start justify-between gap-4 p-5 border-b border-emerald-700">
-        <div>
-          <h3 id="modalTitle" class="text-xl font-bold text-accent"></h3>
-          <p id="modalSub" class="text-emerald-300 text-xs mt-1"></p>
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="logo-wrap logo-sm"><img id="modalLogo" src="" alt="" onerror="logoErr(this)"></div>
+          <div class="min-w-0">
+            <h3 id="modalTitle" class="text-xl font-bold text-accent"></h3>
+            <p id="modalSub" class="text-emerald-300 text-xs mt-1"></p>
+          </div>
         </div>
         <button onclick="closeTeam()" class="text-emerald-300 hover:text-white text-xl leading-none" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
       </div>
@@ -381,21 +410,84 @@
           { "a": 20, "b": 21, "group": "F", "date": "Minggu", "time": "08.30 - 08.50", "score": "-", "venue": "Outdoor" },
           { "a": 18, "b": 19, "group": "E", "date": "Minggu", "time": "09.00 - 09.20", "score": "-", "venue": "Outdoor" },
           { "a": 22, "b": 23, "group": "F", "date": "Minggu", "time": "09.30 - 09.50", "score": "-", "venue": "Outdoor" },
-          { "a": 16, "b": 18, "group": "E", "date": "Minggu", "time": "10.00 - 10.20", "score": "-", "venue": "Outdoor" },
+          { "a": 5, "b": 7, "group": "B", "date": "Minggu", "time": "10.00 - 10.20", "score": "-", "venue": "Outdoor" },
           { "a": 21, "b": 24, "group": "F", "date": "Minggu", "time": "10.30 - 10.50", "score": "-", "venue": "Outdoor" },
-          { "text": "SMPIT AL-HAMIDIYAH A vs PP Nidzomul Karim", "date": "Minggu", "time": "11.00 - 11.20", "score": "-", "venue": "Outdoor" },
-          { "text": "SMPN 5 Depok A vs SMP DianDidaktika", "date": "Minggu", "time": "11.30 - 11.50", "score": "-", "venue": "Outdoor" },
-          { "text": "SMPN 5 Depok B vs PP Nidzomul Karim", "date": "Minggu", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor" },
-          { "text": "SMA B1 vs SMA B4", "date": "Minggu", "time": "13.30 - 13.50", "score": "-", "venue": "Outdoor" },
-          { "text": "SMA A2 vs SMA A3", "date": "Minggu", "time": "14.00 - 14.20", "score": "-", "venue": "Outdoor" },
-          { "text": "SMA B2 vs SMA B3", "date": "Minggu", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor" },
-          { "text": "SMA F1 vs SMA F3", "date": "Minggu", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor" },
-          { "text": "SMA F4 vs SMA F5", "date": "Minggu", "time": "16.00 - 16.20", "score": "-", "venue": "Outdoor" }
+          { "a": 1, "b": 3, "group": "A", "date": "Minggu", "time": "11.00 - 11.20", "score": "-", "venue": "Outdoor" },
+          { "a": 16, "b": 18, "group": "E", "date": "Minggu", "time": "11.30 - 11.50", "score": "-", "venue": "Outdoor" },
+          { "a": 4, "b": 7, "group": "B", "date": "Minggu", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor" },
+          { "a": 0, "b": 3, "group": "A", "date": "Minggu", "time": "13.30 - 13.50", "score": "-", "venue": "Outdoor" },
+          { "a": 1, "b": 2, "group": "A", "date": "Minggu", "time": "14.00 - 14.20", "score": "-", "venue": "Outdoor" },
+          { "a": 5, "b": 6, "group": "B", "date": "Minggu", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor" },
+          { "a": 20, "b": 22, "group": "F", "date": "Minggu", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor" },
+          { "a": 23, "b": 24, "group": "F", "date": "Minggu", "time": "16.00 - 16.20", "score": "-", "venue": "Outdoor" }
         ]
       }
     };
-    
+
     let currentCat = 'SD';
+    let query = '';
+
+    /* ===== PENCARIAN ===== */
+    // Huruf kecil, spasi ganda dirapikan, tanda baca (- . ' dll) dijadikan spasi,
+    // jadi "al hamidiyah", "AL-HAMIDIYAH" dan "alhamidiyah" tetap saling ketemu.
+    function norm(s) {
+      return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    function compact(s) {
+      return norm(s).replace(/ /g, '');
+    }
+    function matchesQuery(text) {
+      if (!query) return true;
+      const q = norm(query);
+      if (!q) return true;
+      const n = norm(text);
+      // semua kata di kotak pencarian harus ada (urutan bebas), atau cocok tanpa spasi
+      return q.split(' ').every((w) => n.includes(w)) || compact(text).includes(compact(query));
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    /* ===== LOGO ===== */
+    const DEFAULT_LOGO = 'https://i.imgur.com/aYj0llx.png';
+    // imgur.com/xxx.png -> i.imgur.com/xxx.png (link langsung ke gambar, lebih stabil)
+    function logoUrl(u) {
+      return String(u || DEFAULT_LOGO).replace('//imgur.com/', '//i.imgur.com/');
+    }
+    // Kalau logo gagal dimuat: pakai logo AHAFEST sebagai cadangan, kalau itu juga gagal baru disembunyikan
+    function logoErr(img) {
+      if (img.dataset.fb) { img.style.display = 'none'; return; }
+      img.dataset.fb = '1';
+      img.src = DEFAULT_LOGO;
+    }
+
+    // Sorot kata yang dicari pada nama tim
+    function hl(text) {
+      const safe = esc(text);
+      const words = norm(query).split(' ').filter(Boolean);
+      if (!words.length) return safe;
+      const re = new RegExp('(' + words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+      return safe.replace(re, '<mark class="hl">$1</mark>');
+    }
+
+    function setQuery(v) {
+      query = v;
+      document.getElementById('searchClear').classList.toggle('hidden', !v);
+      renderJadwal();
+      renderTim();
+      updateSearchInfo();
+    }
+    function clearSearch() {
+      const el = document.getElementById('teamSearch');
+      el.value = '';
+      setQuery('');
+      el.focus();
+    }
+    function updateSearchInfo() {
+      const el = document.getElementById('searchInfo');
+      if (!norm(query)) { el.textContent = ''; return; }
+      const n = DATA[currentCat].teams.filter((t) => matchesQuery(t.name)).length;
+      el.textContent = n ? n + ' tim ditemukan di kategori ' + currentCat : 'Tidak ada tim yang cocok di kategori ' + currentCat;
+    }
 
     function toggleMobileMenu() {
       document.getElementById('mobileMenu').classList.toggle('hidden');
@@ -417,28 +509,45 @@
       });
       renderJadwal();
       renderTim();
+      updateSearchInfo();
     }
 
     function renderJadwal() {
       const { teams, matches } = DATA[currentCat];
-      const link = (i) => '<button class="team-link" onclick="openTeam(' + i + ')">' + teams[i].name + '</button>';
+      const body = document.getElementById('jadwalBody');
+      const link = (i) => '<button class="team-link" onclick="openTeam(' + i + ')">' + hl(teams[i].name) + '</button>';
       if (!matches.length) {
-        document.getElementById('jadwalBody').innerHTML = '<tr><td colspan="6" class="py-8 text-emerald-300">Jadwal belum tersedia.</td></tr>';
+        body.innerHTML = '<tr><td colspan="6" class="py-8 text-emerald-300">Jadwal belum tersedia.</td></tr>';
         return;
       }
-      document.getElementById('jadwalBody').innerHTML = matches.map((m, n) =>
+      // nomor urut tetap mengikuti urutan jadwal asli, walau sedang difilter
+      const rows = matches
+        .map((m, n) => ({ m, n }))
+        .filter(({ m }) => m.text ? matchesQuery(m.text) : (matchesQuery(teams[m.a].name) || matchesQuery(teams[m.b].name)));
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="6" class="py-8 text-emerald-300">Tidak ada pertandingan untuk "' + esc(query.trim()) + '" di kategori ' + currentCat + '.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(({ m, n }) =>
         '<tr><td>' + (n + 1) + '</td><td>' + m.date + '</td><td>' + m.time + '</td><td>' +
-        (m.text ? m.text : (m.group ? '<span class="text-emerald-400 text-xs mr-2">Grup ' + m.group + '</span>' : '') + link(m.a) + ' vs ' + link(m.b)) + '</td><td>' + m.score + '</td><td>' + m.venue + '</td></tr>'
+        (m.text ? hl(m.text) : (m.group ? '<span class="text-emerald-400 text-xs mr-2">Grup ' + m.group + '</span>' : '') + link(m.a) + ' vs ' + link(m.b)) + '</td><td>' + m.score + '</td><td>' + m.venue + '</td></tr>'
       ).join('');
     }
 
     function renderTim() {
-      document.getElementById('timGrid').innerHTML = DATA[currentCat].teams.map((t, i) =>
-        '<button onclick="openTeam(' + i + ')" class="bg-secondary/50 border border-emerald-700 rounded-2xl p-6 text-center card-hover backdrop-blur-sm w-full sm:w-60">' +
-        '<div class="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden">' +
-        '<img src="' + t.logo + '" alt="Logo ' + t.name + '" class="w-full h-full object-contain p-1" onerror="this.style.display=\'none\'"></div>' +
-        '<h4 class="font-bold text-accent">' + t.name + '</h4>' +
-        '<p class="text-emerald-400 text-xs mt-3"><i class="fas fa-calendar-days mr-1"></i>Lihat jadwal</p></button>'
+      const grid = document.getElementById('timGrid');
+      // indeks asli dipertahankan supaya openTeam(i) tetap benar saat difilter
+      const list = DATA[currentCat].teams.map((t, i) => ({ t, i })).filter(({ t }) => matchesQuery(t.name));
+      if (!list.length) {
+        grid.innerHTML = '<p class="text-emerald-300 text-sm py-8">Tidak ada tim yang cocok dengan "' + esc(query.trim()) + '" di kategori ' + currentCat + '.</p>';
+        return;
+      }
+      grid.innerHTML = list.map(({ t, i }) =>
+        '<button onclick="openTeam(' + i + ')" class="flex flex-col items-center bg-secondary/50 border border-emerald-700 rounded-2xl p-6 text-center card-hover backdrop-blur-sm w-full sm:w-60">' +
+        '<div class="logo-wrap mb-4">' +
+        '<img src="' + logoUrl(t.logo) + '" alt="Logo ' + esc(t.name) + '" loading="lazy" width="96" height="96" onerror="logoErr(this)"></div>' +
+        '<h4 class="font-bold text-accent flex items-center justify-center min-h-[2.75rem] leading-snug">' + hl(t.name) + '</h4>' +
+        '<p class="text-emerald-400 text-xs mt-auto pt-3"><i class="fas fa-calendar-days mr-1"></i>Lihat jadwal</p></button>'
       ).join('');
     }
 
@@ -494,6 +603,11 @@
       const mine = matches.filter((m) => m.a === i || m.b === i);
       document.getElementById('modalTitle').textContent = teams[i].name;
       document.getElementById('modalSub').textContent = 'Kategori ' + currentCat;
+      const ml = document.getElementById('modalLogo');
+      delete ml.dataset.fb;
+      ml.style.display = '';
+      ml.src = logoUrl(teams[i].logo);
+      ml.alt = 'Logo ' + teams[i].name;
       const matchesHtml = mine.length ? mine.map((m) => {
         const opp = teams[m.a === i ? m.b : m.a].name;
         return '<div class="bg-secondary/50 border border-emerald-700 rounded-xl p-4">' +
