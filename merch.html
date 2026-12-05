@@ -28,11 +28,11 @@
 
     .merch-card { background: rgba(6,95,70,.5); border: 1px solid #047857; border-radius: 1.25rem; backdrop-filter: blur(4px); transition: all .3s ease; overflow: hidden; display: flex; flex-direction: column; }
     .merch-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,.35); border-color: #f59e0b; }
-    .merch-stage { position: relative; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; padding: 1.5rem; cursor: zoom-in;
-      background: radial-gradient(circle at 50% 45%, rgba(251,191,36,.22) 0%, rgba(4,120,87,.25) 45%, rgba(2,44,34,.0) 75%); }
-    .merch-stage img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 14px 18px rgba(0,0,0,.45)); transition: transform .4s ease; }
-    .merch-card:hover .merch-stage img { transform: scale(1.06) rotate(-1deg); }
-    .wide .merch-stage { aspect-ratio: 16 / 10; }
+    .merch-stage { position: relative; aspect-ratio: 1 / 1; margin: 1rem 1rem .5rem; border-radius: 1rem; display: flex; align-items: center; justify-content: center; padding: 1.25rem; cursor: zoom-in; overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, rgba(251,191,36,.28) 0%, rgba(4,120,87,.30) 50%, rgba(2,44,34,.55) 100%);
+      border: 1px solid rgba(4,120,87,.7); }
+    .merch-stage img { width: 100%; height: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 12px 16px rgba(0,0,0,.45)); transition: transform .4s ease; }
+    .merch-card:hover .merch-stage img { transform: scale(1.06); }
 
     .tab { border: 1px solid #047857; color: #a7f3d0; padding: .5rem 1.25rem; border-radius: 9999px; font-weight: 600; font-size: .875rem; transition: all .2s; }
     .tab:hover { border-color: #f59e0b; color: #f59e0b; }
@@ -105,7 +105,7 @@
 
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="grid">
 
-        <article class="merch-card wide scroll-reveal" data-cat="pakaian">
+        <article class="merch-card scroll-reveal" data-cat="pakaian">
           <div class="merch-stage" onclick="zoom(this)"><img src="https://i.imgur.com/bBVWckn.png" alt="T-Shirt AHAFEST 2026 Putih" loading="lazy"></div>
           <div class="p-6 pt-2 flex-1 flex flex-col">
             <span class="self-start bg-emerald-800 text-accent text-xs font-semibold px-3 py-1 rounded-full mb-3">Pakaian</span>
@@ -116,7 +116,7 @@
           </div>
         </article>
 
-        <article class="merch-card wide scroll-reveal" data-cat="pakaian" style="transition-delay:.1s">
+        <article class="merch-card scroll-reveal" data-cat="pakaian" style="transition-delay:.1s">
           <div class="merch-stage" onclick="zoom(this)"><img src="https://i.imgur.com/mbl3ijx.png" alt="T-Shirt AHAFEST 2026 Hijau" loading="lazy"></div>
           <div class="p-6 pt-2 flex-1 flex flex-col">
             <span class="self-start bg-emerald-800 text-accent text-xs font-semibold px-3 py-1 rounded-full mb-3">Pakaian</span>
@@ -149,7 +149,7 @@
           </div>
         </article>
 
-        <article class="merch-card wide scroll-reveal" data-cat="perlengkapan" style="transition-delay:.1s">
+        <article class="merch-card scroll-reveal" data-cat="perlengkapan" style="transition-delay:.1s">
           <div class="merch-stage" onclick="zoom(this)"><img src="https://i.imgur.com/IEXfW6w.png" alt="Kipas AHAFEST 2026" loading="lazy"></div>
           <div class="p-6 pt-2 flex-1 flex flex-col">
             <span class="self-start bg-emerald-800 text-accent text-xs font-semibold px-3 py-1 rounded-full mb-3">Perlengkapan</span>
