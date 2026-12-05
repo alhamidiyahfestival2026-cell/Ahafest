@@ -59,6 +59,11 @@
     .card-hover:hover .logo-wrap { transform: scale(1.06); box-shadow: 0 0 0 3px #f59e0b, 0 10px 24px rgba(0, 0, 0, 0.35); }
     .logo-wrap.logo-sm { width: 52px; height: 52px; padding: 6px; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.6); }
 
+    /* ===== LOGO MINI DI JADWAL ===== */
+    .mini-logo { width: 28px; height: 28px; flex: none; border-radius: 9999px; background: #fff; padding: 3px; object-fit: contain; box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.6); }
+    .match-cell { display: flex; align-items: center; justify-content: center; gap: 0.6rem; flex-wrap: wrap; }
+    .match-team { display: inline-flex; align-items: center; gap: 0.4rem; }
+
     /* ===== PENCARIAN ===== */
     #teamSearch::-webkit-search-cancel-button { display: none; }
     mark.hl { background: rgba(245, 158, 11, 0.35); color: #fff; border-radius: 3px; padding: 0 2px; }
@@ -554,7 +559,12 @@
     function renderJadwal() {
       const { teams, matches } = DATA[currentCat];
       const body = document.getElementById('jadwalBody');
-      const link = (i) => '<button class="team-link" onclick="openTeam(' + i + ')">' + hl(teams[i].name) + '</button>';
+      // logo mini + nama tim (nama bisa diklik untuk buka jadwal tim)
+      const link = (i) =>
+        '<span class="match-team">' +
+        '<img class="mini-logo" src="' + logoUrl(teams[i].logo) + '" alt="Logo ' + esc(teams[i].name) + '" loading="lazy" width="28" height="28" onerror="logoErr(this)">' +
+        '<button class="team-link" onclick="openTeam(' + i + ')">' + hl(teams[i].name) + '</button>' +
+        '</span>';
       if (!matches.length) {
         body.innerHTML = '<tr><td colspan="6" class="py-8 text-emerald-300">Jadwal belum tersedia.</td></tr>';
         return;
@@ -569,7 +579,13 @@
       }
       body.innerHTML = rows.map(({ m, n }) =>
         '<tr><td>' + (n + 1) + '</td><td>' + m.date + '</td><td>' + m.time + '</td><td>' +
-        (m.text ? hl(m.text) : (m.group ? '<span class="text-emerald-400 text-xs mr-2">Grup ' + m.group + '</span>' : '') + link(m.a) + ' vs ' + link(m.b)) + '</td><td>' + m.score + '</td><td>' + m.venue + '</td></tr>'
+        (m.text
+          ? hl(m.text)
+          : '<div class="match-cell">' +
+              (m.group ? '<span class="text-emerald-400 text-xs">Grup ' + m.group + '</span>' : '') +
+              link(m.a) + '<span class="text-emerald-300 text-xs">vs</span>' + link(m.b) +
+            '</div>') +
+        '</td><td>' + m.score + '</td><td>' + m.venue + '</td></tr>'
       ).join('');
     }
 
@@ -629,7 +645,7 @@
         ids.sort((x, y) => st[y].pts - st[x].pts || (st[y].gf - st[y].ga) - (st[x].gf - st[x].ga) || st[y].gf - st[x].gf);
         h += '<div class="bg-secondary/50 border border-emerald-700 rounded-xl overflow-hidden"><div class="px-4 py-2 text-xs text-accent font-semibold uppercase tracking-wider border-b border-emerald-700">Klasemen Grup ' + g + '</div>' +
           '<table class="w-full text-xs"><thead class="text-emerald-300"><tr><th class="text-left py-1.5 pl-4">Tim</th><th>Main</th><th>Selisih Gol</th><th class="pr-4">Poin</th></tr></thead><tbody>' +
-          ids.map((k) => '<tr class="' + (k === i ? 'bg-accent/20 font-bold text-white' : 'text-emerald-100') + '"><td class="text-left py-1.5 pl-4">' + teams[k].name + '</td><td class="text-center">' + st[k].p + '</td><td class="text-center">' + (st[k].gf - st[k].ga) + '</td><td class="text-center pr-4">' + st[k].pts + '</td></tr>').join('') +
+          ids.map((k) => '<tr class="' + (k === i ? 'bg-accent/20 font-bold text-white' : 'text-emerald-100') + '"><td class="text-left py-1.5 pl-4"><span class="inline-flex items-center gap-2"><img class="mini-logo" style="width:22px;height:22px;padding:2px" src="' + logoUrl(teams[k].logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + teams[k].name + '</span></td><td class="text-center">' + st[k].p + '</td><td class="text-center">' + (st[k].gf - st[k].ga) + '</td><td class="text-center pr-4">' + st[k].pts + '</td></tr>').join('') +
           '</tbody></table></div>';
       }
       return h + '<p class="text-emerald-400 text-[11px]">Poin dihitung otomatis dari skor yang diisi: menang 3, seri 1, kalah 0.</p>' +
@@ -648,9 +664,10 @@
       ml.src = logoUrl(teams[i].logo);
       ml.alt = 'Logo ' + teams[i].name;
       const matchesHtml = mine.length ? mine.map((m) => {
-        const opp = teams[m.a === i ? m.b : m.a].name;
+        const oppTeam = teams[m.a === i ? m.b : m.a];
         return '<div class="bg-secondary/50 border border-emerald-700 rounded-xl p-4">' +
-          '<div class="flex justify-between items-center gap-3"><span class="font-semibold">vs ' + opp + '</span>' +
+          '<div class="flex justify-between items-center gap-3"><span class="font-semibold flex items-center gap-2">vs ' +
+          '<img class="mini-logo" src="' + logoUrl(oppTeam.logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + oppTeam.name + '</span>' +
           '<span class="text-accent font-bold text-sm">' + m.score + '</span></div>' +
           '<div class="text-emerald-300 text-xs mt-2 flex flex-wrap gap-x-4 gap-y-1">' +
           '<span><i class="fas fa-calendar mr-1"></i>' + m.date + '</span>' +
