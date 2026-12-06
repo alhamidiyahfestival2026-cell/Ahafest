@@ -157,6 +157,9 @@
         <p class="text-emerald-200 text-sm max-w-2xl mx-auto">
           *Jadwal pertandingan akan diperbarui panitia mendekati hari pelaksanaan.
         </p>
+        <p class="text-emerald-300 text-xs max-w-2xl mx-auto mt-2">
+          Venue: <span class="text-accent font-semibold">Indoor</span> (lapangan indoor) · <span class="text-accent font-semibold">Outdoor</span> (lapangan outdoor)
+        </p>
       </div>
 
       <!-- Tabs -->
@@ -267,9 +270,10 @@
        - teams   : name & logo per kategori
        - matches : a & b = nomor urut tim (0 = tim pertama, dst)
                    date, time, score (contoh '2 - 1'), venue
+       Venue: Indoor = lapangan indoor, Outdoor = lapangan outdoor
        ===================================================== */
     // Opsional: 'group' = label Grup; 'text' = teks bebas (mis. 'Win 1 vs Win 2') menggantikan a & b.
-    // Contoh isi jadwal: { a: 0, b: 1, date: '10 Jan 2026', time: '08.00', score: '-', venue: 'Lapangan A' }
+    // Contoh isi jadwal: { a: 0, b: 1, date: '10 Jan 2026', time: '08.00', score: '-', venue: 'Indoor' }
     const DATA = {
       "SD": {
         "teams": [
@@ -292,7 +296,7 @@
           { "name": "MI DARUL FALAH 2", "logo": "https://i.imgur.com/RD3LteC.png" }
         ],
         "matches": [
-          /* ===== HARI SENIN ===== */
+          /* ===== HARI SENIN (SD di Indoor) ===== */
           { "a": 9, "b": 0, "date": "Senin", "time": "09.00 - 09.20", "score": "-", "venue": "Indoor" },
           { "a": 13, "b": 14, "date": "Senin", "time": "09.30 - 09.50", "score": "-", "venue": "Indoor" },
           { "a": 3, "b": 10, "date": "Senin", "time": "10.00 - 10.20", "score": "-", "venue": "Indoor" },
@@ -341,51 +345,54 @@
           { "name": "SMP AL-HAYYU KHAZANAH", "logo": "https://imgur.com/c9c2k9P.png", "group": "F" }
         ],
         "matches": [
-          /* ===== HARI SABTU ===== */
+          /* ===== HARI SABTU (SMP di Indoor) ===== */
           { "a": 0, "b": 1, "group": "A", "date": "Sabtu", "time": "09.00 - 09.20", "score": "-", "venue": "Indoor" },
           { "a": 4, "b": 5, "group": "B", "date": "Sabtu", "time": "09.30 - 09.50", "score": "-", "venue": "Indoor" },
           { "a": 2, "b": 3, "group": "A", "date": "Sabtu", "time": "10.00 - 10.20", "score": "-", "venue": "Indoor" },
-          { "a": 6, "b": 7, "group": "B", "date": "Sabtu", "time": "10.30 - 10.50", "score": "-", "venue": "Indoor" },
-          { "a": 12, "b": 13, "group": "D", "date": "Sabtu", "time": "11.00 - 11.20", "score": "-", "venue": "Indoor" },
+          { "a": 8, "b": 9, "group": "C", "date": "Sabtu", "time": "10.30 - 10.50", "score": "-", "venue": "Indoor" },
+          { "a": 21, "b": 24, "group": "F", "date": "Sabtu", "time": "11.00 - 11.20", "score": "-", "venue": "Indoor" },
           { "a": 10, "b": 11, "group": "C", "date": "Sabtu", "time": "11.30 - 11.50", "score": "-", "venue": "Indoor" },
-          { "a": 8, "b": 9, "group": "C", "date": "Sabtu", "time": "13.00 - 13.20", "score": "-", "venue": "Indoor" },
+          { "a": 1, "b": 3, "group": "A", "date": "Sabtu", "time": "13.00 - 13.20", "score": "-", "venue": "Indoor" },
           { "a": 0, "b": 2, "group": "A", "date": "Sabtu", "time": "13.30 - 13.50", "score": "-", "venue": "Indoor" },
-          { "a": 4, "b": 6, "group": "B", "date": "Sabtu", "time": "14.00 - 14.20", "score": "-", "venue": "Indoor" },
+          { "a": 23, "b": 24, "group": "F", "date": "Sabtu", "time": "14.00 - 14.20", "score": "-", "venue": "Indoor" },
           { "a": 14, "b": 15, "group": "D", "date": "Sabtu", "time": "14.30 - 14.50", "score": "-", "venue": "Indoor" },
           { "a": 8, "b": 10, "group": "C", "date": "Sabtu", "time": "15.30 - 15.50", "score": "-", "venue": "Indoor" },
-          { "a": 12, "b": 14, "group": "D", "date": "Sabtu", "time": "16.00 - 16.20", "score": "-", "venue": "Indoor" },
+          { "text": "Eval Futsal Harian, Persiapan Day 2", "date": "Sabtu", "time": "16.30 - 16.50", "score": "-", "venue": "Indoor & Outdoor" },
 
-          /* ===== HARI MINGGU ===== */
+          /* ===== HARI MINGGU (SMP di Indoor) ===== */
           { "a": 16, "b": 17, "group": "E", "date": "Minggu", "time": "08.00 - 08.20", "score": "-", "venue": "Indoor" },
           { "a": 20, "b": 21, "group": "F", "date": "Minggu", "time": "08.30 - 08.50", "score": "-", "venue": "Indoor" },
           { "a": 18, "b": 19, "group": "E", "date": "Minggu", "time": "09.00 - 09.20", "score": "-", "venue": "Indoor" },
           { "a": 22, "b": 23, "group": "F", "date": "Minggu", "time": "09.30 - 09.50", "score": "-", "venue": "Indoor" },
           { "a": 9, "b": 11, "group": "C", "date": "Minggu", "time": "10.00 - 10.20", "score": "-", "venue": "Indoor" },
-          { "a": 21, "b": 24, "group": "F", "date": "Minggu", "time": "10.30 - 10.50", "score": "-", "venue": "Indoor" },
-          { "a": 1, "b": 3, "group": "A", "date": "Minggu", "time": "11.00 - 11.20", "score": "-", "venue": "Indoor" },
-          { "a": 5, "b": 7, "group": "B", "date": "Minggu", "time": "11.30 - 11.50", "score": "-", "venue": "Indoor" },
-          { "a": 16, "b": 18, "group": "E", "date": "Minggu", "time": "13.00 - 13.20", "score": "-", "venue": "Indoor" },
+          { "a": 12, "b": 13, "group": "D", "date": "Minggu", "time": "10.30 - 10.50", "score": "-", "venue": "Indoor" },
+          { "a": 6, "b": 7, "group": "B", "date": "Minggu", "time": "11.00 - 11.20", "score": "-", "venue": "Indoor" },
+          { "a": 16, "b": 18, "group": "E", "date": "Minggu", "time": "11.30 - 11.50", "score": "-", "venue": "Indoor" },
+          { "a": 13, "b": 14, "group": "D", "date": "Minggu", "time": "13.00 - 13.20", "score": "-", "venue": "Indoor" },
           { "a": 4, "b": 7, "group": "B", "date": "Minggu", "time": "13.30 - 13.50", "score": "-", "venue": "Indoor" },
           { "a": 1, "b": 2, "group": "A", "date": "Minggu", "time": "14.00 - 14.20", "score": "-", "venue": "Indoor" },
           { "a": 5, "b": 6, "group": "B", "date": "Minggu", "time": "14.30 - 14.50", "score": "-", "venue": "Indoor" },
           { "a": 20, "b": 22, "group": "F", "date": "Minggu", "time": "15.30 - 15.50", "score": "-", "venue": "Indoor" },
-          { "a": 23, "b": 24, "group": "F", "date": "Minggu", "time": "16.00 - 16.20", "score": "-", "venue": "Indoor" },
+          { "a": 12, "b": 15, "group": "D", "date": "Minggu", "time": "16.00 - 16.20", "score": "-", "venue": "Indoor" },
+          { "text": "Eval Futsal Harian, Persiapan Day 3", "date": "Minggu", "time": "16.30 - 16.50", "score": "-", "venue": "Indoor & Outdoor" },
 
-          /* ===== HARI SENIN ===== */
+          /* ===== HARI SENIN (SMP di Outdoor) ===== */
           { "a": 17, "b": 19, "group": "E", "date": "Senin", "time": "14.00 - 14.20", "score": "-", "venue": "Outdoor" },
           { "a": 21, "b": 23, "group": "F", "date": "Senin", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor" },
-          { "a": 16, "b": 19, "group": "E", "date": "Senin", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor" },
+          { "a": 12, "b": 14, "group": "D", "date": "Senin", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor" },
+          { "text": "Persiapan Day 4", "date": "Senin", "time": "16.30 - 16.50", "score": "-", "venue": "Outdoor" },
 
-          /* ===== HARI SELASA ===== */
+          /* ===== HARI SELASA (SMP di Indoor) ===== */
           { "a": 8, "b": 11, "group": "C", "date": "Selasa", "time": "10.00 - 10.20", "score": "-", "venue": "Indoor" },
-          { "a": 12, "b": 15, "group": "D", "date": "Selasa", "time": "10.30 - 10.50", "score": "-", "venue": "Indoor" },
+          { "a": 22, "b": 24, "group": "F", "date": "Selasa", "time": "10.30 - 10.50", "score": "-", "venue": "Indoor" },
           { "a": 9, "b": 10, "group": "C", "date": "Selasa", "time": "11.00 - 11.20", "score": "-", "venue": "Indoor" },
-          { "a": 13, "b": 14, "group": "D", "date": "Selasa", "time": "11.30 - 11.50", "score": "-", "venue": "Indoor" },
+          { "a": 5, "b": 7, "group": "B", "date": "Selasa", "time": "11.30 - 11.50", "score": "-", "venue": "Indoor" },
           { "a": 15, "b": 13, "group": "D", "date": "Selasa", "time": "13.00 - 13.20", "score": "-", "venue": "Indoor" },
           { "a": 0, "b": 3, "group": "A", "date": "Selasa", "time": "13.30 - 13.50", "score": "-", "venue": "Indoor" },
           { "a": 16, "b": 19, "group": "E", "date": "Selasa", "time": "14.00 - 14.20", "score": "-", "venue": "Indoor" },
           { "a": 17, "b": 18, "group": "E", "date": "Selasa", "time": "14.30 - 14.50", "score": "-", "venue": "Indoor" },
-          { "a": 20, "b": 24, "group": "F", "date": "Selasa", "time": "15.30 - 15.50", "score": "-", "venue": "Indoor" }
+          { "a": 20, "b": 24, "group": "F", "date": "Selasa", "time": "15.30 - 15.50", "score": "-", "venue": "Indoor" },
+          { "text": "Persiapan Day 5", "date": "Selasa", "time": "16.00 - 16.20", "score": "-", "venue": "Indoor & Outdoor" }
         ]
       },
       "SMA": {
@@ -417,53 +424,57 @@
           { "name": "SMA BINTARA", "logo": "https://imgur.com/6TuDdkc.png", "group": "F" }
         ],
         "matches": [
-          /* ===== HARI SABTU ===== */
-          { "a": 2, "b": 3, "group": "A", "date": "Sabtu", "time": "09.00 - 09.20", "score": "-", "venue": "Outdoor" },
-          { "a": 4, "b": 5, "group": "B", "date": "Sabtu", "time": "09.30 - 09.50", "score": "-", "venue": "Outdoor" },
-          { "a": 0, "b": 1, "group": "A", "date": "Sabtu", "time": "10.00 - 10.20", "score": "-", "venue": "Outdoor" },
+          /* ===== HARI SABTU (SMA di Outdoor) ===== */
+          { "a": 1, "b": 2, "group": "A", "date": "Sabtu", "time": "09.00 - 09.20", "score": "-", "venue": "Outdoor" },
+          { "a": 16, "b": 17, "group": "E", "date": "Sabtu", "time": "09.30 - 09.50", "score": "-", "venue": "Outdoor" },
+          { "a": 9, "b": 10, "group": "C", "date": "Sabtu", "time": "10.00 - 10.20", "score": "-", "venue": "Outdoor" },
           { "a": 6, "b": 7, "group": "B", "date": "Sabtu", "time": "10.30 - 10.50", "score": "-", "venue": "Outdoor" },
           { "a": 12, "b": 13, "group": "D", "date": "Sabtu", "time": "11.00 - 11.20", "score": "-", "venue": "Outdoor" },
           { "a": 14, "b": 15, "group": "D", "date": "Sabtu", "time": "11.30 - 11.50", "score": "-", "venue": "Outdoor" },
           { "a": 8, "b": 9, "group": "C", "date": "Sabtu", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor" },
           { "a": 0, "b": 2, "group": "A", "date": "Sabtu", "time": "13.30 - 13.50", "score": "-", "venue": "Outdoor" },
           { "a": 10, "b": 11, "group": "C", "date": "Sabtu", "time": "14.00 - 14.20", "score": "-", "venue": "Outdoor" },
-          { "a": 4, "b": 6, "group": "B", "date": "Sabtu", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor" },
-          { "a": 8, "b": 10, "group": "C", "date": "Sabtu", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor" },
+          { "a": 20, "b": 21, "group": "F", "date": "Sabtu", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor" },
+          { "a": 22, "b": 24, "group": "F", "date": "Sabtu", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor" },
           { "a": 12, "b": 14, "group": "D", "date": "Sabtu", "time": "16.00 - 16.20", "score": "-", "venue": "Outdoor" },
+          { "text": "Eval Futsal Harian, Persiapan Day 2", "date": "Sabtu", "time": "16.30 - 16.50", "score": "-", "venue": "Indoor & Outdoor" },
 
-          /* ===== HARI MINGGU ===== */
-          { "a": 16, "b": 17, "group": "E", "date": "Minggu", "time": "08.00 - 08.20", "score": "-", "venue": "Outdoor" },
-          { "a": 20, "b": 21, "group": "F", "date": "Minggu", "time": "08.30 - 08.50", "score": "-", "venue": "Outdoor" },
-          { "a": 18, "b": 19, "group": "E", "date": "Minggu", "time": "09.00 - 09.20", "score": "-", "venue": "Outdoor" },
+          /* ===== HARI MINGGU (SMA di Outdoor) ===== */
+          { "a": 4, "b": 5, "group": "B", "date": "Minggu", "time": "08.00 - 08.20", "score": "-", "venue": "Outdoor" },
+          { "a": 17, "b": 19, "group": "E", "date": "Minggu", "time": "08.30 - 08.50", "score": "-", "venue": "Outdoor" },
+          { "a": 0, "b": 1, "group": "A", "date": "Minggu", "time": "09.00 - 09.20", "score": "-", "venue": "Outdoor" },
           { "a": 22, "b": 23, "group": "F", "date": "Minggu", "time": "09.30 - 09.50", "score": "-", "venue": "Outdoor" },
-          { "a": 5, "b": 7, "group": "B", "date": "Minggu", "time": "10.00 - 10.20", "score": "-", "venue": "Outdoor" },
+          { "a": 8, "b": 10, "group": "C", "date": "Minggu", "time": "10.00 - 10.20", "score": "-", "venue": "Outdoor" },
           { "a": 21, "b": 24, "group": "F", "date": "Minggu", "time": "10.30 - 10.50", "score": "-", "venue": "Outdoor" },
           { "a": 1, "b": 3, "group": "A", "date": "Minggu", "time": "11.00 - 11.20", "score": "-", "venue": "Outdoor" },
           { "a": 16, "b": 18, "group": "E", "date": "Minggu", "time": "11.30 - 11.50", "score": "-", "venue": "Outdoor" },
-          { "a": 4, "b": 7, "group": "B", "date": "Minggu", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor" },
+          { "a": 5, "b": 7, "group": "B", "date": "Minggu", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor" },
           { "a": 0, "b": 3, "group": "A", "date": "Minggu", "time": "13.30 - 13.50", "score": "-", "venue": "Outdoor" },
-          { "a": 1, "b": 2, "group": "A", "date": "Minggu", "time": "14.00 - 14.20", "score": "-", "venue": "Outdoor" },
-          { "a": 5, "b": 6, "group": "B", "date": "Minggu", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor" },
-          { "a": 20, "b": 22, "group": "F", "date": "Minggu", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor" },
+          { "a": 18, "b": 19, "group": "E", "date": "Minggu", "time": "14.00 - 14.20", "score": "-", "venue": "Outdoor" },
+          { "a": 20, "b": 22, "group": "F", "date": "Minggu", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor" },
+          { "a": 4, "b": 6, "group": "B", "date": "Minggu", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor" },
           { "a": 23, "b": 24, "group": "F", "date": "Minggu", "time": "16.00 - 16.20", "score": "-", "venue": "Outdoor" },
+          { "text": "Eval Futsal Harian, Persiapan Day 3", "date": "Minggu", "time": "16.30 - 16.50", "score": "-", "venue": "Indoor & Outdoor" },
 
-          /* ===== HARI SENIN ===== */
-          { "a": 17, "b": 19, "group": "E", "date": "Senin", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor" },
+          /* ===== HARI SENIN (SMA di Outdoor) ===== */
+          { "a": 2, "b": 3, "group": "A", "date": "Senin", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor" },
           { "a": 21, "b": 23, "group": "F", "date": "Senin", "time": "13.30 - 13.50", "score": "-", "venue": "Outdoor" },
-          { "a": 16, "b": 19, "group": "E", "date": "Senin", "time": "16.00 - 16.20", "score": "-", "venue": "Outdoor" },
+          { "a": 17, "b": 18, "group": "E", "date": "Senin", "time": "16.00 - 16.20", "score": "-", "venue": "Outdoor" },
+          { "text": "Persiapan Day 4", "date": "Senin", "time": "16.30 - 16.50", "score": "-", "venue": "Outdoor" },
 
-          /* ===== HARI SELASA ===== */
+          /* ===== HARI SELASA (SMA di Outdoor) ===== */
           { "a": 8, "b": 11, "group": "C", "date": "Selasa", "time": "09.00 - 09.20", "score": "-", "venue": "Outdoor" },
           { "a": 12, "b": 15, "group": "D", "date": "Selasa", "time": "09.30 - 09.50", "score": "-", "venue": "Outdoor" },
-          { "a": 9, "b": 10, "group": "C", "date": "Selasa", "time": "10.00 - 10.20", "score": "-", "venue": "Outdoor" },
+          { "a": 4, "b": 7, "group": "B", "date": "Selasa", "time": "10.00 - 10.20", "score": "-", "venue": "Outdoor" },
           { "a": 13, "b": 14, "group": "D", "date": "Selasa", "time": "10.30 - 10.50", "score": "-", "venue": "Outdoor" },
           { "a": 20, "b": 23, "group": "F", "date": "Selasa", "time": "11.00 - 11.20", "score": "-", "venue": "Outdoor" },
-          { "a": 22, "b": 24, "group": "F", "date": "Selasa", "time": "11.30 - 11.50", "score": "-", "venue": "Outdoor" },
-          { "a": 17, "b": 19, "group": "E", "date": "Selasa", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor" },
-          { "a": 21, "b": 22, "group": "F", "date": "Selasa", "time": "13.30 - 13.50", "score": "-", "venue": "Outdoor" },
-          { "a": 9, "b": 11, "group": "C", "date": "Selasa", "time": "14.00 - 14.20", "score": "-", "venue": "Outdoor" },
-          { "a": 13, "b": 15, "group": "D", "date": "Selasa", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor" },
-          { "a": 20, "b": 24, "group": "F", "date": "Selasa", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor" }
+          { "a": 5, "b": 6, "group": "B", "date": "Selasa", "time": "11.30 - 11.50", "score": "-", "venue": "Outdoor" },
+          { "a": 13, "b": 15, "group": "D", "date": "Selasa", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor" },
+          { "a": 9, "b": 11, "group": "C", "date": "Selasa", "time": "13.30 - 13.50", "score": "-", "venue": "Outdoor" },
+          { "a": 21, "b": 22, "group": "F", "date": "Selasa", "time": "14.00 - 14.20", "score": "-", "venue": "Outdoor" },
+          { "a": 20, "b": 24, "group": "F", "date": "Selasa", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor" },
+          { "a": 16, "b": 19, "group": "E", "date": "Selasa", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor" },
+          { "text": "Persiapan Day 5", "date": "Selasa", "time": "16.00 - 16.20", "score": "-", "venue": "Indoor & Outdoor" }
         ]
       }
     };
