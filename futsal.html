@@ -578,7 +578,6 @@
       // logo mini + nama tim (nama bisa diklik untuk buka jadwal tim)
       const link = (i) =>
         '<span class="match-team">' +
-        '<img class="mini-logo" src="' + logoUrl(teams[i].logo) + '" alt="Logo ' + esc(teams[i].name) + '" loading="lazy" width="28" height="28" onerror="logoErr(this)">' +
         '<button class="team-link" onclick="openTeam(' + i + ')">' + hl(teams[i].name) + '</button>' +
         '</span>';
       if (!matches.length) {
