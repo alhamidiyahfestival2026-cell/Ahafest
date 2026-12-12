@@ -187,6 +187,9 @@
         <button id="tabBtn-top" onclick="switchFutsalTab('top')" class="futsal-tab-btn font-semibold py-2.5 px-6 rounded-full text-sm flex items-center gap-2">
           <i class="fas fa-futbol"></i> Top Skor
         </button>
+        <button id="tabBtn-kartu" onclick="switchFutsalTab('kartu')" class="futsal-tab-btn font-semibold py-2.5 px-6 rounded-full text-sm flex items-center gap-2">
+          <i class="fas fa-square text-yellow-400"></i> Kartu
+        </button>
       </div>
 
       <!-- Kategori (berlaku untuk semua tab) -->
@@ -256,6 +259,20 @@
           </table>
         </div>
         <p class="text-center text-emerald-400 text-[11px] mt-3">Gol bunuh diri tidak dihitung sebagai gol pemain.</p>
+      </div>
+
+      <!-- Panel: Kartu -->
+      <div id="panel-kartu" class="futsal-panel scroll-reveal">
+        <p id="kartuRingkas" class="text-center text-emerald-200 text-sm mb-3"></p>
+        <div class="bg-secondary/50 border border-emerald-700 rounded-2xl p-4 md:p-6 backdrop-blur-sm overflow-x-auto">
+          <table class="futsal-table w-full min-w-[460px] text-sm">
+            <thead>
+              <tr><th class="left">Pemain</th><th class="left">Tim</th><th>Kuning</th><th>Merah</th></tr>
+            </thead>
+            <tbody id="kartuBody" class="text-emerald-100"></tbody>
+          </table>
+        </div>
+        <p class="text-center text-emerald-400 text-[11px] mt-3">Jumlah kartu dihitung total selama turnamen. Diurutkan dari kartu merah terbanyak, lalu kuning.</p>
       </div>
     </div>
   </section>
@@ -510,8 +527,26 @@
       }
     };
 
+    /* Kartu kuning / merah per tim: [["Nomor. Nama pemain", kuning, merah], ...] — tambah di sini kalau ada kartu baru */
+    const KARTU = {
+      "MA HIDAYATULLAH": [["1. The Great", 1, 0]],
+      "MAN 24 JAKARTA A": [["10. Baihaqie", 1, 0]],
+      "MAN 24 JAKARTA B": [["99. Putra", 2, 1]],
+      "SMK PRISMA A": [["10. Ajay", 1, 0]],
+      "SMK PRISMA B": [["46. Arlan", 1, 0]],
+      "SMK SETIA NEGARA A": [["11. Faruq", 1, 0]],
+      "SMPN 258 JAKARTA": [["7. Ozora", 1, 0], ["9. Revin Dio", 1, 0]],
+      "SMPN 5 DEPOK A": [["6. Jaki", 1, 0]]
+    };
+
     let currentCat = 'SD';
     let query = '';
+
+    /* total kartu per tim (dari KARTU) */
+    function kartuTim(name) {
+      return (KARTU[name] || []).reduce((a, [, y, r]) => ({ y: a.y + y, r: a.r + r }), { y: 0, r: 0 });
+    }
+    const kotak = (n, warna) => n > 0 ? '<span class="inline-block w-2.5 h-3.5 rounded-sm ' + warna + ' align-middle mr-1"></span><b>' + n + '</b>' : '<span class="text-emerald-500">0</span>';
 
     /* ===== PENCARIAN ===== */
     function norm(s) {
@@ -555,6 +590,7 @@
       renderKlasemen();
       renderTim();
       renderTop();
+      renderKartu();
       updateSearchInfo();
     }
     function setQuery(v) {
@@ -580,7 +616,7 @@
     }
 
     function switchFutsalTab(tab) {
-      ['jadwal', 'klasemen', 'tim', 'top'].forEach((t) => {
+      ['jadwal', 'klasemen', 'tim', 'top', 'kartu'].forEach((t) => {
         document.getElementById('panel-' + t).classList.toggle('active', t === tab);
         document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
       });
@@ -740,14 +776,14 @@
         if (!shown.length) return '';
         return '<div class="bg-secondary/50 border border-emerald-700 rounded-2xl p-4 md:p-5 backdrop-blur-sm overflow-x-auto">' +
           '<h3 class="text-accent font-bold mb-3"><i class="fas fa-layer-group mr-2"></i>Grup ' + g + '</h3>' +
-          '<table class="futsal-table w-full min-w-[760px] text-sm"><thead><tr>' +
-          '<th>#</th><th class="left">Tim</th><th>Main</th><th>Menang</th><th>Seri</th><th>Kalah</th><th>Gol Masuk</th><th>Gol Kemasukan</th><th>Selisih Gol</th><th>Poin</th></tr></thead><tbody class="text-emerald-100">' +
+          '<table class="futsal-table w-full min-w-[860px] text-sm"><thead><tr>' +
+          '<th>#</th><th class="left">Tim</th><th>Main</th><th>Menang</th><th>Seri</th><th>Kalah</th><th>Gol Masuk</th><th>Gol Kemasukan</th><th>Selisih Gol</th><th>Poin</th><th>Kuning</th><th>Merah</th></tr></thead><tbody class="text-emerald-100">' +
           shown.map(({ k, r }) => {
-            const s = st[k];
+            const s = st[k], kt = kartuTim(teams[k].name);
             return '<tr class="' + (r === 0 && s.p > 0 ? 'rank1' : '') + '"><td>' + (r + 1) + '</td>' +
               '<td class="left"><button class="team-link inline-flex items-center gap-2" onclick="openTeam(' + k + ')">' +
               '<img class="mini-logo" style="width:24px;height:24px;padding:2px" src="' + logoUrl(teams[k].logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + hl(teams[k].name) + '</button></td>' +
-              '<td>' + s.p + '</td><td>' + s.w + '</td><td>' + s.d + '</td><td>' + s.l + '</td><td>' + s.gf + '</td><td>' + s.ga + '</td><td>' + (s.gf - s.ga) + '</td><td class="pts">' + s.pts + '</td></tr>';
+              '<td>' + s.p + '</td><td>' + s.w + '</td><td>' + s.d + '</td><td>' + s.l + '</td><td>' + s.gf + '</td><td>' + s.ga + '</td><td>' + (s.gf - s.ga) + '</td><td class="pts">' + s.pts + '</td><td>' + kotak(kt.y, 'bg-yellow-400') + '</td><td>' + kotak(kt.r, 'bg-red-500') + '</td></tr>';
           }).join('') +
           '</tbody></table></div>';
       }).join('');
@@ -794,21 +830,56 @@
       ).join('');
     }
 
+    /* ===== KARTU ===== */
+    const badgeK = (n, warna) => n > 0 ? '<span class="inline-flex items-center gap-1 mr-2"><span class="inline-block w-3 h-4 rounded-sm ' + warna + '"></span><b>' + n + '</b></span>' : '';
+
+    function renderKartu() {
+      const body = document.getElementById('kartuBody');
+      const rows = [];
+      DATA[currentCat].teams.forEach((t) => (KARTU[t.name] || []).forEach(([n, y, r]) => rows.push({ n, t: t.name, y, r })));
+      rows.sort((a, b) => b.r - a.r || b.y - a.y || a.n.localeCompare(b.n));
+      const ty = rows.reduce((a, x) => a + x.y, 0), tr = rows.reduce((a, x) => a + x.r, 0);
+      document.getElementById('kartuRingkas').innerHTML = 'Kategori ' + currentCat + ': <span class="text-yellow-300 font-bold">' + ty + ' kartu kuning</span> · <span class="text-red-400 font-bold">' + tr + ' kartu merah</span>';
+      const shown = rows.filter((x) => matchesQuery(x.n) || matchesQuery(x.t));
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="4" class="py-8 text-emerald-300">Belum ada kartu tercatat di kategori ' + currentCat + '.</td></tr>';
+        return;
+      }
+      if (!shown.length) {
+        body.innerHTML = '<tr><td colspan="4" class="py-8 text-emerald-300">Tidak ada pemain atau tim yang cocok.</td></tr>';
+        return;
+      }
+      body.innerHTML = shown.map((x) =>
+        '<tr><td class="left">' + hl(x.n) + '</td><td class="left text-emerald-300">' + hl(x.t) + '</td>' +
+        '<td>' + (x.y ? '<span class="inline-block w-3 h-4 rounded-sm bg-yellow-400 align-middle mr-1"></span><b>' + x.y + '</b>' : '-') + '</td>' +
+        '<td>' + (x.r ? '<span class="inline-block w-3 h-4 rounded-sm bg-red-500 align-middle mr-1"></span><b>' + x.r + '</b>' : '-') + '</td></tr>'
+      ).join('');
+    }
+
+    function kartuHtml(i) {
+      const list = KARTU[DATA[currentCat].teams[i].name] || [];
+      const judul = '<h4 class="text-accent text-sm font-semibold pt-1"><i class="fas fa-square text-yellow-400 mr-1"></i>Kartu</h4>';
+      if (!list.length) return judul + '<p class="text-emerald-300 text-sm">Belum ada kartu kuning atau merah.</p>';
+      return judul + '<div class="bg-secondary/50 border border-emerald-700 rounded-xl divide-y divide-emerald-800">' +
+        list.map(([n, y, r]) => '<div class="flex justify-between items-center px-4 py-2 text-sm"><span>' + esc(n) + '</span><span>' + badgeK(y, 'bg-yellow-400') + badgeK(r, 'bg-red-500') + '</span></div>').join('') +
+        '</div>';
+    }
+
     /* ===== MODAL TIM ===== */
     function statsHtml(i) {
       const { teams } = DATA[currentCat];
-      const st = calcStats(currentCat), me = st[i], g = groupOf(currentCat, i);
+      const st = calcStats(currentCat), me = st[i], g = groupOf(currentCat, i), kt = kartuTim(teams[i].name);
       const cell = (label, val) => '<div class="bg-secondary/50 border border-emerald-700 rounded-lg py-2 text-center"><div class="text-white font-bold">' + val + '</div><div class="text-emerald-300 text-[11px] uppercase tracking-wide">' + label + '</div></div>';
       let h = '<div class="bg-secondary/50 border border-accent/60 rounded-xl p-4 text-center">' +
         '<div class="text-emerald-300 text-xs uppercase tracking-wider">Poin' + (g ? ' · Grup ' + g : '') + '</div>' +
         '<div class="text-5xl font-bold text-accent leading-tight">' + me.pts + '</div></div>' +
-        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
-        cell('Main', me.p) + cell('Menang', me.w) + cell('Seri', me.d) + cell('Kalah', me.l) + cell('Gol Masuk', me.gf) + cell('Gol Kemasukan', me.ga) + cell('Selisih Gol', me.gf - me.ga) + '</div>';
+        '<div class="grid grid-cols-3 gap-2">' +
+        cell('Main', me.p) + cell('Menang', me.w) + cell('Seri', me.d) + cell('Kalah', me.l) + cell('Gol Masuk', me.gf) + cell('Gol Kemasukan', me.ga) + cell('Selisih Gol', me.gf - me.ga) + cell('Kartu Kuning', kt.y) + cell('Kartu Merah', kt.r) + '</div>';
       if (g) {
         const ids = sortedGroup(currentCat, g, st);
         h += '<div class="bg-secondary/50 border border-emerald-700 rounded-xl overflow-hidden"><div class="px-4 py-2 text-xs text-accent font-semibold uppercase tracking-wider border-b border-emerald-700">Klasemen Grup ' + g + '</div>' +
-          '<table class="w-full text-xs"><thead class="text-emerald-300"><tr><th class="py-1.5 pl-3">#</th><th class="text-left">Tim</th><th>Main</th><th>Selisih Gol</th><th class="pr-4">Poin</th></tr></thead><tbody>' +
-          ids.map((k, r) => '<tr class="' + (k === i ? 'bg-accent/20 font-bold text-white' : 'text-emerald-100') + '"><td class="text-center py-1.5 pl-3">' + (r + 1) + '</td><td class="text-left"><span class="inline-flex items-center gap-2"><img class="mini-logo" style="width:22px;height:22px;padding:2px" src="' + logoUrl(teams[k].logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + esc(teams[k].name) + '</span></td><td class="text-center">' + st[k].p + '</td><td class="text-center">' + (st[k].gf - st[k].ga) + '</td><td class="text-center pr-4">' + st[k].pts + '</td></tr>').join('') +
+          '<table class="w-full text-xs"><thead class="text-emerald-300"><tr><th class="py-1.5 pl-3">#</th><th class="text-left">Tim</th><th>Main</th><th>Selisih Gol</th><th>Poin</th><th>Kuning</th><th class="pr-3">Merah</th></tr></thead><tbody>' +
+          ids.map((k, r) => '<tr class="' + (k === i ? 'bg-accent/20 font-bold text-white' : 'text-emerald-100') + '"><td class="text-center py-1.5 pl-3">' + (r + 1) + '</td><td class="text-left"><span class="inline-flex items-center gap-2"><img class="mini-logo" style="width:22px;height:22px;padding:2px" src="' + logoUrl(teams[k].logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + esc(teams[k].name) + '</span></td><td class="text-center">' + st[k].p + '</td><td class="text-center">' + (st[k].gf - st[k].ga) + '</td><td class="text-center">' + st[k].pts + '</td><td class="text-center">' + kartuTim(teams[k].name).y + '</td><td class="text-center pr-3">' + kartuTim(teams[k].name).r + '</td></tr>').join('') +
           '</tbody></table></div>';
       }
       return h + '<p class="text-emerald-400 text-[11px]">Poin dihitung otomatis dari skor: menang 3, seri 1, kalah 0.</p>';
@@ -853,6 +924,7 @@
       document.getElementById('modalBody').innerHTML =
         (currentCat !== 'SD' ? statsHtml(i) : '') +
         golHtml(i) +
+        kartuHtml(i) +
         '<h4 class="text-accent text-sm font-semibold pt-1">Jadwal &amp; Hasil Pertandingan</h4>' +
         matchesHtml;
       lastFocus = document.activeElement;
