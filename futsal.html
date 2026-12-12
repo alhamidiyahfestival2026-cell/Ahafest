@@ -1,797 +1,1012 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Admin Futsal AHA FEST 2026</title>
-<link rel="icon" type="image/png" href="https://i.imgur.com/aYj0llx.png">
-<link rel="apple-touch-icon" href="https://i.imgur.com/aYj0llx.png">
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, Arial, sans-serif; background: #0b3d2e; color: #14231d; padding: 16px; }
-main { max-width: 680px; margin: auto; }
-h1 { color: white; text-align: center; font-size: 1.4rem; padding: 18px 0; }
-h2 { color: #0b3d2e; font-size: 1.05rem; margin-bottom: 12px; }
-section { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; }
-[hidden] { display: none !important; }
-label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 12px; }
-input, select { width: 100%; min-width: 0; padding: 11px; font-size: 16px; border: 1px solid #b9c8c1; border-radius: 8px; margin-top: 5px; background: white; }
-.table-wrap { overflow-x: auto; width: 100%; }
-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-th, td { padding: 8px 4px; border-bottom: 1px solid #e3ebe7; text-align: center; }
-td.kiri, th.kiri { text-align: left; }
-td input { width: 50px; padding: 9px 3px; margin: 0; text-align: center; }
-small { display: block; color: #5b6f66; font-size: .75rem; margin-top: 4px; }
-button { width: 100%; padding: 13px; font-size: 1rem; font-weight: 700; border: 0; border-radius: 10px; background: #f4b400; color: #14231d; cursor: pointer; margin-top: 10px; }
-button:disabled { opacity: .6; cursor: wait; }
-button.secondary { background: #e7efeb; }
-#status { position: sticky; bottom: 8px; padding: 12px; border-radius: 8px; font-weight: 600; text-align: center; background: white; }
-#status:empty { display: none; }
-#status.ok { background: #d9f5e3; color: #11602f; }
-#status.err { background: #fde2e1; color: #8f1d17; }
-.akun { color: white; text-align: center; font-size: .8rem; margin-bottom: 12px; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Futsal AHAFEST 2026 - Jadwal, Klasemen & Tim</title>
+  <link rel="icon" type="image/png" href="https://i.imgur.com/aYj0llx.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Poppins', 'sans-serif'] },
+          colors: { primary: '#064e3b', secondary: '#065f46', accent: '#f59e0b', accentHover: '#d97706', dark: '#022c22' }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { overflow-x: hidden; }
+    .gradient-text { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .card-hover { transition: all 0.3s ease; }
+    .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3); }
+    .nav-link { position: relative; }
+    .nav-link::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -4px; left: 0; background-color: #f59e0b; transition: width 0.3s ease; }
+    .nav-link:hover::after { width: 100%; }
+    .animate-float { animation: float 6s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
+    .scroll-reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; }
+    .scroll-reveal.active { opacity: 1; transform: translateY(0); }
+    #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
+    .vine { position: fixed; width: 40px; height: 100vh; background-image: url("data:image/svg+xml,%3Csvg width='40' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0 Q 30 50 20 100 T 20 200' stroke='%23065f46' stroke-width='2' fill='none' opacity='0.4'/%3E%3Cpath d='M20 20 Q 10 70 20 120' stroke='%23065f46' stroke-width='2' fill='none' opacity='0.3'/%3E%3C/svg%3E"); background-repeat: repeat-y; z-index: -1; pointer-events: none; }
+    .vine-left { left: 0; }
+    .vine-right { right: 0; transform: scaleX(-1); }
 
-/* Jadwal */
-.chips { display: flex; gap: 8px; margin-bottom: 10px; }
-.chips button { width: auto; margin: 0; padding: 8px 18px; font-size: .85rem; background: #e7efeb; border-radius: 20px; }
-.chips button.aktif { background: #0b3d2e; color: white; }
-#chipsHari button { flex: 1; padding: 9px 4px; }
-.nama-hari { font-size: .8rem; font-weight: 700; color: #5b6f66; margin: -2px 0 10px; }
-.daftar { max-height: 380px; overflow-y: auto; border: 1px solid #e3ebe7; border-radius: 10px; padding: 6px; }
-.ishoma { text-align: center; font-size: .72rem; font-weight: 700; letter-spacing: 1px; color: #7a3b52; background: #f3e3e8; border-radius: 6px; padding: 4px; margin: 4px 0 8px; }
-.laga { display: grid; grid-template-columns: 88px 1fr; gap: 8px; width: 100%; margin: 0 0 6px; padding: 10px; background: #f4f8f6; border: 2px solid transparent; border-radius: 10px; font-size: .88rem; font-weight: 500; text-align: left; color: #14231d; }
-.laga.aktif { border-color: #f4b400; background: #fff8e0; }
-.laga.ket { background: #f1f1f1; color: #6b7a73; cursor: default; }
-.laga.ket.tutup { background: #fde2e1; color: #8f1d17; }
-.jam { font-weight: 700; font-size: .8rem; color: #0b3d2e; }
-.lap { display: inline-block; font-size: .68rem; font-weight: 700; background: #0b3d2e; color: white; border-radius: 4px; padding: 1px 6px; margin-right: 6px; }
-.cek { display: block; font-size: .72rem; color: #11602f; font-weight: 700; margin-top: 2px; }
-.info-kosong { text-align: center; color: #5b6f66; font-size: .85rem; padding: 14px; }
+    /* ===== FUTSAL TABS ===== */
+    .futsal-tab-btn { transition: all 0.25s ease; }
+    .futsal-tab-btn.active { background: #f59e0b; color: #064e3b; }
+    .futsal-tab-btn:not(.active) { background: transparent; color: #a7f3d0; border: 1px solid #047857; }
+    .futsal-panel { display: none; }
+    .futsal-panel.active { display: block; }
+    .futsal-table th { background: rgba(4, 120, 87, 0.4); color: #f59e0b; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.75rem; }
+    .futsal-table td, .futsal-table th { padding: 0.75rem 1rem; text-align: center; white-space: nowrap; }
+    .futsal-table tbody tr:nth-child(even) { background: rgba(6, 95, 70, 0.25); }
+    .futsal-table td.left, .futsal-table th.left { text-align: left; }
+    .futsal-table tr.rank1 td { background: rgba(245, 158, 11, 0.14); }
+    .futsal-table td.pts { color: #fbbf24; font-weight: 700; }
+    .score-cell { font-weight: 700; color: #fbbf24; }
+    .win { color: #fff; font-weight: 700; }
 
-/* Rekap tim (bisa dibuka) */
-tr.baris-tim { cursor: pointer; }
-tr.baris-tim:hover { background: #f4f8f6; }
-tr.baris-tim td.kiri { font-weight: 700; }
-tr.detail-tim td { background: #f4f8f6; text-align: left; padding: 10px 12px; }
-.detail-judul { font-weight: 700; font-size: .82rem; color: #0b3d2e; margin: 8px 0 3px; }
-.detail-judul:first-child { margin-top: 0; }
-.detail-item { font-size: .85rem; padding: 2px 0; }
-.detail-kosong { font-size: .8rem; color: #8a9a92; }
+    /* ===== KATEGORI ===== */
+    .cat-btn { transition: all 0.25s ease; }
+    .cat-btn.active { background: #ecfdf5; color: #064e3b; border-color: #ecfdf5; }
+    .cat-btn:not(.active) { background: rgba(6, 95, 70, 0.4); color: #a7f3d0; border: 1px solid #047857; }
+    .cat-btn:not(.active):hover { border-color: #f59e0b; color: #f59e0b; }
 
-.cek-baris { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; font-size: .88rem; background: #fff8e0; border: 1px solid #f4b400; border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
-.cek-baris input { width: auto; margin: 3px 0 0; padding: 0; }
-label.bundir-tim { margin: 10px 0 8px; font-size: .85rem; }
-label.bundir-tim input { width: 90px; }
+    /* ===== LOGO TIM (ukuran seragam) ===== */
+    .logo-wrap { width: 96px; height: 96px; flex: none; border-radius: 9999px; background: #fff; padding: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55), 0 8px 20px rgba(0, 0, 0, 0.25); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .logo-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .card-hover:hover .logo-wrap { transform: scale(1.06); box-shadow: 0 0 0 3px #f59e0b, 0 10px 24px rgba(0, 0, 0, 0.35); }
+    .logo-wrap.logo-sm { width: 52px; height: 52px; padding: 6px; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.6); }
 
-/* Rincian per pertandingan */
-.pemain-rincian { margin-top: 14px; }
-.pemain-rincian h3 { font-size: .95rem; background: #e7efeb; color: #0b3d2e; padding: 7px 10px; border-radius: 8px; margin-bottom: 4px; }
-tr.total td { font-weight: 700; background: #f4f8f6; }
-td.laga-teks { font-size: .78rem; }
+    /* ===== LOGO MINI ===== */
+    .mini-logo { width: 28px; height: 28px; flex: none; border-radius: 9999px; background: #fff; padding: 3px; object-fit: contain; box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.6); }
+    .match-cell { display: flex; align-items: center; justify-content: center; gap: 0.6rem; flex-wrap: wrap; }
+    .match-team { display: inline-flex; align-items: center; gap: 0.4rem; }
 
-/* Input hasil */
-.laga-info { background: #fff8e0; border-radius: 8px; padding: 10px; font-weight: 700; font-size: .9rem; }
-.tim-blok { margin-top: 14px; }
-.tim-blok h3 { font-size: 1rem; background: #0b3d2e; color: white; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; }
-.kosong { font-size: .85rem; color: #8f1d17; background: #fde2e1; padding: 10px; border-radius: 8px; }
+    /* ===== BADGE HASIL ===== */
+    .res { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 9999px; }
+    .res-M { background: rgba(16, 185, 129, 0.3); color: #a7f3d0; }
+    .res-S { background: rgba(234, 179, 8, 0.3); color: #fde68a; }
+    .res-K { background: rgba(239, 68, 68, 0.3); color: #fecaca; }
 
-@media(max-width: 420px) {
-  body { padding: 10px; }
-  section { padding: 11px; }
-  table { font-size: .78rem; }
-  td input { width: 40px; }
-  .laga { grid-template-columns: 76px 1fr; }
-}
-</style>
+    /* ===== PENCARIAN ===== */
+    #teamSearch::-webkit-search-cancel-button { display: none; }
+    mark.hl { background: rgba(245, 158, 11, 0.35); color: #fff; border-radius: 3px; padding: 0 2px; }
+
+    /* ===== TEAM LINK & MODAL ===== */
+    .team-link { color: #fcd34d; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+    .team-link:hover { color: #fff; }
+    #teamModal { display: none; }
+    #teamModal.open { display: flex; }
+    .modal-card { animation: pop 0.25s ease; }
+    @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .modal-card, .animate-float { animation: none; } }
+    button:focus-visible, a:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+  </style>
 </head>
 
-<body>
-<main>
+<body class="bg-primary text-white font-sans antialiased">
 
-<h1>Admin Futsal AHA FEST 2026</h1>
+  <!-- Artistic Background Elements -->
+  <div id="canvas-container">
+    <canvas id="leafCanvas"></canvas>
+  </div>
+  <div class="vine vine-left"></div>
+  <div class="vine vine-right"></div>
 
-<form id="login">
-  <section>
-    <h2>Login Panitia</h2>
-    <label>
-      PIN Panitia
-      <input id="pin" type="password" placeholder="Masukkan PIN" required autocomplete="current-password">
-    </label>
-    <button type="submit">Masuk</button>
-  </section>
-</form>
-
-<div id="panel" hidden>
-
-  <div class="akun">ADMIN FUTSAL AHA FEST 2026</div>
-
-  <section>
-    <h2>Jadwal Pertandingan</h2>
-
-    <div class="chips" id="chipsHari"></div>
-    <div class="nama-hari" id="namaHari"></div>
-
-    <div class="chips" id="chips">
-      <button type="button" class="aktif" data-lap="Semua">Semua</button>
-      <button type="button" data-lap="SGH">SGH</button>
-      <button type="button" data-lap="WTC">WTC</button>
+  <!-- Navigation -->
+  <nav class="fixed w-full z-50 bg-primary/95 backdrop-blur-md border-b border-emerald-800 transition-all duration-300" id="navbar">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        <a href="index.html" class="flex items-center space-x-3">
+          <img src="https://i.imgur.com/aYj0llx.png" alt="Logo AHAFEST 2026" class="w-16 h-16 object-contain">
+          <span class="text-2xl font-bold text-accent">AHAFEST 2026</span>
+        </a>
+        <div class="hidden md:flex items-center space-x-8">
+          <a href="index.html" class="nav-link text-white hover:text-accent transition-colors font-medium">Beranda</a>
+          <a href="index.html#competitions" class="nav-link text-white hover:text-accent transition-colors font-medium">Kompetisi</a>
+          <span class="nav-link text-accent font-semibold">Futsal</span>
+          <a href="index.html#schedule" class="nav-link text-white hover:text-accent transition-colors font-medium">Jadwal Acara</a>
+          <a href="https://forms.gle/yejJQKa7GPboSUoUA" target="_blank" class="bg-accent hover:bg-accentHover text-primary font-bold py-2 px-6 rounded-full transition-all transform hover:scale-105">Daftar Tim</a>
+        </div>
+        <button class="md:hidden text-white text-2xl" onclick="toggleMobileMenu()" aria-label="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
     </div>
-
-    <label>
-      Cari tim atau jam
-      <input id="cari" type="search" placeholder="Contoh: prisma / 09.00" autocomplete="off">
-    </label>
-
-    <div id="jadwal" class="daftar"></div>
-    <small>Tap pertandingan untuk mengisi hasilnya.</small>
-  </section>
-
-  <form id="catat" hidden>
-    <section>
-      <h2>Input Hasil Pertandingan</h2>
-
-      <div id="infoLaga" class="laga-info"></div>
-
-      <div id="blokTim"></div>
-
-      <label class="cek-baris">
-        <input type="checkbox" id="tanpaKejadian">
-        Pertandingan ini tanpa gol dan tanpa kartu sama sekali (0-0). Centang ini kalau tidak ada yang bisa diisi di atas, supaya tetap tercatat sudah dimainkan.
-      </label>
-
-      <small>
-        Masukkan tambahan statistik pertandingan ini saja, untuk kedua tim.
-        Untuk koreksi, gunakan angka minus. Contoh: -1.
-        Gol bunuh diri: isi jumlahnya di kolom "Gol bunuh diri" pada tim yang kebobolan sendiri (tidak perlu pilih pemain).
-      </small>
-
-      <button type="submit">Simpan Hasil</button>
-      <button id="unduh" type="button" class="secondary" hidden>Unduh Hasil (.txt)</button>
-    </section>
-  </form>
-
-  <section>
-    <h2>Rekap Statistik Tim</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th class="kiri">Tim</th>
-            <th>Main</th>
-            <th>Gol</th>
-            <th>Kuning</th>
-            <th>Merah</th>
-            <th>Bundir</th>
-          </tr>
-        </thead>
-        <tbody id="rekap"></tbody>
-      </table>
+    <div id="mobileMenu" class="hidden md:hidden bg-secondary border-t border-emerald-700">
+      <div class="px-4 py-4 space-y-3">
+        <a href="index.html" class="block w-full text-left py-2 text-white hover:text-accent">Beranda</a>
+        <a href="index.html#competitions" class="block w-full text-left py-2 text-white hover:text-accent">Kompetisi</a>
+        <span class="block w-full text-left py-2 text-accent font-semibold">Futsal</span>
+        <a href="index.html#schedule" class="block w-full text-left py-2 text-white hover:text-accent">Jadwal Acara</a>
+        <a href="https://forms.gle/yejJQKa7GPboSUoUA" target="_blank" class="block w-full text-left py-2 text-accent font-bold">Daftar Tim</a>
+      </div>
     </div>
-    <small>Tap nama tim untuk melihat pencetak gol dan pemain yang kena kartu. "Main" = pertandingan yang sudah lewat jamnya atau sudah dicatat, dari total jadwal tim.</small>
-  </section>
+  </nav>
 
-  <section>
-    <h2>Rincian Per Pertandingan</h2>
-    <label>
-      Pilih tim
-      <select id="rincianTim"></select>
-    </label>
-    <div id="rincian"></div>
-    <small>Pemain yang main lebih dari sekali ditampilkan per pertandingan, lengkap dengan totalnya.</small>
-  </section>
+  <!-- Hero -->
+  <section class="relative min-h-[60vh] flex items-center justify-center pt-24 pb-10 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-primary via-secondary to-primary opacity-90"></div>
+    <div class="absolute top-1/4 left-10 w-32 h-32 bg-accent/20 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute bottom-1/4 right-10 w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl animate-float" style="animation-delay: 2s;"></div>
 
-  <section>
-    <h2>Top Pencetak Gol</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th class="kiri">Nama Pemain</th>
-            <th>Gol</th>
-          </tr>
-        </thead>
-        <tbody id="skor"></tbody>
-      </table>
+    <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+      <a href="index.html" class="inline-flex items-center gap-2 text-emerald-300 hover:text-accent text-sm mb-6 transition-colors">
+        <i class="fas fa-arrow-left"></i> Kembali ke AHAFEST 2026
+      </a>
+      <div class="mb-6 inline-block animate-float">
+        <span class="bg-accent/20 text-accent border border-accent/50 px-4 py-1 rounded-full text-sm font-semibold tracking-wider uppercase">
+          <i class="fas fa-futbol mr-1"></i> Kompetisi Olahraga · AHAFEST 2026
+        </span>
+      </div>
+      <h1 class="text-5xl md:text-6xl font-bold mb-4 gradient-text">Futsal AHAFEST</h1>
+      <p class="text-emerald-200 text-lg max-w-2xl mx-auto">
+        Turnamen futsal antar peserta AHAFEST 2026. Cek jadwal pertandingan, klasemen grup, top skor, dan daftar tim yang berlaga di sini.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+        <a href="https://forms.gle/yejJQKa7GPboSUoUA" target="_blank" class="bg-accent hover:bg-accentHover text-primary font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+          <i class="fas fa-plus"></i> Daftar Tim
+        </a>
+        <a href="https://drive.google.com/drive/folders/14LXsSxhjei2x6rTPuRGOkrhXVedSsQP_?usp=sharing" target="_blank" class="border-2 border-accent text-accent hover:bg-accent hover:text-primary font-bold py-3 px-8 rounded-full transition-all flex items-center justify-center gap-2">
+          <i class="fas fa-book"></i> Guidebook
+        </a>
+      </div>
     </div>
   </section>
 
-  <button id="muat" type="button" class="secondary">Muat Ulang Data</button>
-  <button id="keluar" type="button" class="secondary">Keluar Admin</button>
+  <!-- Futsal Hub: Jadwal, Klasemen, Tim, Top Skor -->
+  <section class="py-16 px-4 bg-secondary/30 relative">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-10 scroll-reveal">
+        <p class="text-emerald-200 text-sm max-w-2xl mx-auto">
+          *Skor dan klasemen diperbarui panitia setelah tiap pertandingan selesai.
+        </p>
+        <p class="text-emerald-300 text-xs max-w-2xl mx-auto mt-2">
+          Venue: <span class="text-accent font-semibold">Indoor</span> (lapangan indoor) · <span class="text-accent font-semibold">Outdoor</span> (lapangan outdoor)
+        </p>
+      </div>
 
-</div>
+      <!-- Tabs -->
+      <div class="flex justify-center gap-3 mb-6 scroll-reveal flex-wrap">
+        <button id="tabBtn-jadwal" onclick="switchFutsalTab('jadwal')" class="futsal-tab-btn active font-semibold py-2.5 px-6 rounded-full text-sm flex items-center gap-2">
+          <i class="fas fa-calendar-days"></i> Jadwal
+        </button>
+        <button id="tabBtn-klasemen" onclick="switchFutsalTab('klasemen')" class="futsal-tab-btn font-semibold py-2.5 px-6 rounded-full text-sm flex items-center gap-2">
+          <i class="fas fa-ranking-star"></i> Klasemen
+        </button>
+        <button id="tabBtn-tim" onclick="switchFutsalTab('tim')" class="futsal-tab-btn font-semibold py-2.5 px-6 rounded-full text-sm flex items-center gap-2">
+          <i class="fas fa-shield-halved"></i> Tim
+        </button>
+        <button id="tabBtn-top" onclick="switchFutsalTab('top')" class="futsal-tab-btn font-semibold py-2.5 px-6 rounded-full text-sm flex items-center gap-2">
+          <i class="fas fa-futbol"></i> Top Skor
+        </button>
+        <button id="tabBtn-kartu" onclick="switchFutsalTab('kartu')" class="futsal-tab-btn font-semibold py-2.5 px-6 rounded-full text-sm flex items-center gap-2">
+          <i class="fas fa-square text-yellow-400"></i> Kartu
+        </button>
+      </div>
 
-<div id="status" role="alert" aria-live="polite"></div>
+      <!-- Kategori (berlaku untuk semua tab) -->
+      <div class="flex justify-center items-center gap-2 mb-6 scroll-reveal flex-wrap" role="group" aria-label="Kategori">
+        <span class="text-emerald-300 text-sm mr-1">Kategori:</span>
+        <button id="catBtn-SD" onclick="setCategory('SD')" class="cat-btn active font-semibold py-1.5 px-5 rounded-lg text-sm">SD</button>
+        <button id="catBtn-SMP" onclick="setCategory('SMP')" class="cat-btn font-semibold py-1.5 px-5 rounded-lg text-sm">SMP</button>
+        <button id="catBtn-SMA" onclick="setCategory('SMA')" class="cat-btn font-semibold py-1.5 px-5 rounded-lg text-sm">SMA</button>
+      </div>
 
-</main>
+      <!-- Pencarian tim / sekolah -->
+      <div class="max-w-md mx-auto mb-8 scroll-reveal">
+        <div class="relative">
+          <i class="fas fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-emerald-300 pointer-events-none"></i>
+          <input id="teamSearch" type="search" autocomplete="off" spellcheck="false" aria-label="Cari nama sekolah atau tim"
+            placeholder="Cari nama sekolah / tim..."
+            oninput="setQuery(this.value)"
+            class="w-full bg-secondary/50 border border-emerald-700 rounded-full py-2.5 pl-11 pr-11 text-sm text-white placeholder-emerald-400 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent backdrop-blur-sm">
+          <button id="searchClear" type="button" onclick="clearSearch()" aria-label="Hapus pencarian"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-emerald-300 hover:text-white hover:bg-white/10 flex items-center justify-center">
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
+        <p id="searchInfo" class="text-center text-emerald-300 text-xs mt-2 min-h-[1rem]" aria-live="polite"></p>
+      </div>
 
-<script src="/jadwal.js"></script>
-<script>
-const API_URL = "/api/admin";
+      <!-- Panel: Jadwal -->
+      <div id="panel-jadwal" class="futsal-panel active scroll-reveal">
+        <div id="dayChips" class="flex justify-center gap-2 mb-3 flex-wrap" role="group" aria-label="Pilih hari"></div>
+        <p id="dayNote" class="text-center text-accent text-xs mb-1 min-h-[1rem]"></p>
+        <p class="text-center text-emerald-300 text-xs mb-3">Klik nama tim untuk melihat semua jadwal dan hasilnya.</p>
+        <div class="bg-secondary/50 border border-emerald-700 rounded-2xl p-4 md:p-6 backdrop-blur-sm overflow-x-auto">
+          <table class="futsal-table w-full min-w-[640px] text-sm">
+            <thead>
+              <tr><th>No</th><th>Tanggal</th><th>Waktu</th><th>Pertandingan</th><th>Skor</th><th>Venue</th></tr>
+            </thead>
+            <tbody id="jadwalBody" class="text-emerald-100"></tbody>
+          </table>
+        </div>
+      </div>
 
-const $ = id => document.getElementById(id);
+      <!-- Panel: Klasemen -->
+      <div id="panel-klasemen" class="futsal-panel scroll-reveal">
+        <div class="bg-secondary/50 border border-accent/40 rounded-xl p-4 mb-5 text-center">
+          <p class="text-sm text-emerald-100"><i class="fas fa-circle-info text-accent mr-1"></i>
+            Aturan poin: <span class="text-accent font-bold">Menang = 3</span> · <span class="text-accent font-bold">Seri = 1</span> · <span class="text-accent font-bold">Kalah = 0</span>
+          </p>
+          <p class="text-emerald-300 text-xs mt-1">Urutan klasemen: poin, lalu selisih gol, lalu jumlah gol masuk. Dihitung otomatis dari skor pertandingan.</p>
+        </div>
+        <div id="klasemenWrap" class="space-y-5"></div>
+      </div>
 
-let pin = "";
-let pemain = [];
-let tercatat = [];      // nama pertandingan yang sudah pernah disimpan
-let terpilih = null;    // index pertandingan di JADWAL
-let filterLap = "Semua";
-let hariAktif = hariIni();
-let hasilTerakhir = "";
-let namaFileTerakhir = "hasil-pertandingan.txt";
-let log = [];           // rincian per pertandingan dari tabel log_pertandingan
-let adaLog = false;
-const terbuka = new Set();   // tim yang rinciannya sedang dibuka di rekap
+      <!-- Panel: Tim -->
+      <div id="panel-tim" class="futsal-panel scroll-reveal">
+        <p class="text-center text-emerald-300 text-xs mb-3">Klik kartu tim untuk melihat poin, pencetak gol, dan jadwal pertandingannya.</p>
+        <div id="timGrid" class="flex flex-wrap justify-center gap-5"></div>
+      </div>
 
-function el(tag, kelas, teks) {
-  const e = document.createElement(tag);
-  if (kelas) e.className = kelas;
-  if (teks !== undefined) e.textContent = teks;
-  return e;
-}
+      <!-- Panel: Top Skor -->
+      <div id="panel-top" class="futsal-panel scroll-reveal">
+        <div class="bg-secondary/50 border border-emerald-700 rounded-2xl p-4 md:p-6 backdrop-blur-sm overflow-x-auto">
+          <table class="futsal-table w-full min-w-[420px] text-sm">
+            <thead>
+              <tr><th>#</th><th class="left">Pemain</th><th class="left">Tim</th><th>Gol</th></tr>
+            </thead>
+            <tbody id="topBody" class="text-emerald-100"></tbody>
+          </table>
+        </div>
+        <p class="text-center text-emerald-400 text-[11px] mt-3">Gol bunuh diri tidak dihitung sebagai gol pemain.</p>
+      </div>
 
-function pesan(teks, jenis = "") {
-  $("status").textContent = teks;
-  $("status").className = jenis;
-}
+      <!-- Panel: Kartu -->
+      <div id="panel-kartu" class="futsal-panel scroll-reveal">
+        <p id="kartuRingkas" class="text-center text-emerald-200 text-sm mb-3"></p>
+        <div class="bg-secondary/50 border border-emerald-700 rounded-2xl p-4 md:p-6 backdrop-blur-sm overflow-x-auto">
+          <table class="futsal-table w-full min-w-[460px] text-sm">
+            <thead>
+              <tr><th class="left">Pemain</th><th class="left">Tim</th><th>Kuning</th><th>Merah</th></tr>
+            </thead>
+            <tbody id="kartuBody" class="text-emerald-100"></tbody>
+          </table>
+        </div>
+        <p class="text-center text-emerald-400 text-[11px] mt-3">Jumlah kartu dihitung total selama turnamen. Diurutkan dari kartu merah terbanyak, lalu kuning.</p>
+      </div>
+    </div>
+  </section>
 
-async function kirim(isi) {
-  const res = await fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...isi, pin })
-  });
+  <!-- Modal tim -->
+  <div id="teamModal" class="fixed inset-0 z-[60] items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onclick="if(event.target===this)closeTeam()" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card bg-primary border border-emerald-600 rounded-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-start justify-between gap-4 p-5 border-b border-emerald-700">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="logo-wrap logo-sm"><img id="modalLogo" src="" alt="" onerror="logoErr(this)"></div>
+          <div class="min-w-0">
+            <h3 id="modalTitle" class="text-xl font-bold text-accent"></h3>
+            <p id="modalSub" class="text-emerald-300 text-xs mt-1"></p>
+          </div>
+        </div>
+        <button onclick="closeTeam()" class="text-emerald-300 hover:text-white text-xl leading-none" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
+      </div>
+      <div id="modalBody" class="p-5 space-y-3"></div>
+    </div>
+  </div>
 
-  if (!res.ok) {
-    throw new Error("Server tidak dapat dihubungi (" + res.status + ").");
-  }
+  <!-- Info -->
+  <section class="py-16 px-4 relative">
+    <div class="max-w-4xl mx-auto text-center scroll-reveal">
+      <h2 class="text-2xl md:text-3xl font-bold mb-4 gradient-text">Punya Pertanyaan Soal Futsal?</h2>
+      <p class="text-emerald-200 mb-8">Lihat guidebook lengkap atau hubungi panitia AHAFEST untuk info regulasi, jadwal technical meeting, dan lainnya.</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="index.html#schedule" class="bg-accent hover:bg-accentHover text-primary font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+          <i class="fas fa-calendar-days"></i> Lihat Jadwal Acara AHAFEST
+        </a>
+        <a href="index.html#competitions" class="border-2 border-accent text-accent hover:bg-accent hover:text-primary font-bold py-3 px-8 rounded-full transition-all flex items-center justify-center gap-2">
+          <i class="fas fa-list"></i> Lihat Semua Kompetisi
+        </a>
+      </div>
+    </div>
+  </section>
 
-  const hasil = await res.json();
+  <!-- Footer -->
+  <footer class="bg-dark border-t border-emerald-800 pt-12 pb-8 px-4 relative">
+    <div class="max-w-6xl mx-auto text-center">
+      <div class="flex items-center justify-center space-x-3 mb-4">
+        <div class="w-10 h-10 bg-accent rounded-lg flex items-center justify-center">
+          <i class="fas fa-tree text-primary text-xl"></i>
+        </div>
+        <span class="text-2xl font-bold text-accent">AHAFEST 2026</span>
+      </div>
+      <p class="text-emerald-400 text-sm mb-4">Festival tahunan Pondok Pesantren Al-Hamidiyah</p>
+      <p class="text-emerald-500 text-sm">© 2026 AHAFEST. All rights reserved.</p>
+    </div>
+  </footer>
 
-  if (!hasil.ok) {
-    throw new Error(hasil.error || "Terjadi kesalahan.");
-  }
+  <script>
+    /* =====================================================
+       DATA FUTSAL — edit di sini saja.
+       - teams   : name, logo, group per kategori
+       - matches : a & b = nomor urut tim (0 = tim pertama, dst)
+                   date, time, score (contoh '2 - 1'), venue
+                   ga / gb  = pencetak gol tim a / tim b: [["Nama", jumlah], ...]
+                   oga / ogb = gol bunuh diri LAWAN yang masuk ke tim a / tim b
+       Poin, klasemen grup, dan Top Skor dihitung otomatis dari skor + ga/gb.
+       Aturan: menang 3, seri 1, kalah 0.
+       Isi skor setelah pertandingan selesai, contoh: "score": "2 - 1"
+       ===================================================== */
+    const DATA = {
+      "SD": {
+        "teams": [
+          {"name": "MI PKP JIS A", "logo": "https://i.imgur.com/Cpc49OB.png"},
+          {"name": "MI PKP JIS B", "logo": "https://i.imgur.com/Cpc49OB.png"},
+          {"name": "SDN BEJI 6", "logo": "https://imgur.com/NNLcOfX.png"},
+          {"name": "SDN BEJI 3", "logo": "https://i.imgur.com/l3hqWow.png"},
+          {"name": "SDN 1 CIGANJUR", "logo": "https://i.imgur.com/uz8hpXk.png"},
+          {"name": "SDN CIPEDAK 03 A", "logo": "https://i.imgur.com/EPKoyUR.png"},
+          {"name": "SDN CIPEDAK 03 B", "logo": "https://i.imgur.com/EPKoyUR.png"},
+          {"name": "SDN TANAH BARU 2", "logo": "https://i.imgur.com/OgozWb8.png"},
+          {"name": "SDN KUKUSAN A", "logo": "https://imgur.com/fYXZd3v.png"},
+          {"name": "SDN KUKUSAN B", "logo": "https://imgur.com/fYXZd3v.png"},
+          {"name": "SDN MAMPANG 2", "logo": "https://imgur.com/qabgHCM.png"},
+          {"name": "MI SA'ADATUL MAHABBAH", "logo": "https://imgur.com/Kd5r7vf.png"},
+          {"name": "SDN LENTENG AGUNG 03", "logo": "https://imgur.com/BMoz8VM.png"},
+          {"name": "SDIT AL-HAMIDIYAH", "logo": "https://imgur.com/fSjzqtH.png"},
+          {"name": "SDN MERUYUNG", "logo": "https://i.imgur.com/kFKgnPK.png"},
+          {"name": "SD PRESTASI GLOBAL DEPOK", "logo": "https://imgur.com/L0ZmZEw.png"},
+          {"name": "MI DARUL FALAH 2", "logo": "https://i.imgur.com/RD3LteC.png"}
+        ],
+        "matches": [
+          {"a": 9, "b": 0, "date": "Senin", "time": "09.00 - 09.20", "score": "-", "venue": "Indoor"},
+          {"a": 13, "b": 14, "date": "Senin", "time": "09.30 - 09.50", "score": "-", "venue": "Indoor"},
+          {"a": 3, "b": 10, "date": "Senin", "time": "10.00 - 10.20", "score": "-", "venue": "Indoor"},
+          {"a": 4, "b": 6, "date": "Senin", "time": "10.30 - 10.50", "score": "-", "venue": "Indoor"},
+          {"a": 7, "b": 12, "date": "Senin", "time": "11.00 - 11.20", "score": "-", "venue": "Indoor"},
+          {"a": 2, "b": 15, "date": "Senin", "time": "11.30 - 11.50", "score": "-", "venue": "Indoor"},
+          {"a": 5, "b": 11, "date": "Senin", "time": "13.00 - 13.20", "score": "-", "venue": "Indoor"},
+          {"a": 8, "b": 1, "date": "Senin", "time": "13.30 - 13.50", "score": "-", "venue": "Indoor"},
+          {"text": "SD Perempat Final 1 (QF1) & Perempat Final 2 (QF2)", "date": "Senin", "time": "14.00 - 14.20", "score": "-", "venue": "Indoor"},
+          {"text": "SD Perempat Final 3 (QF3): Pemenang M5 vs M6", "date": "Senin", "time": "14.30 - 14.50", "score": "-", "venue": "Indoor"},
+          {"text": "SD Perempat Final 4 (QF4): Pemenang M7 vs M8", "date": "Senin", "time": "15.30 - 15.50", "score": "-", "venue": "Indoor"},
+          {"text": "SD Semifinal 1 (SF1): Pemenang QF1 vs QF2", "date": "Senin", "time": "16.00 - 16.20", "score": "-", "venue": "Indoor"},
+          {"text": "SD Semifinal 2 (SF2): Pemenang QF3 vs QF4", "date": "Senin", "time": "16.30 - 16.50", "score": "-", "venue": "Indoor"},
+          {"text": "Perebutan Juara 3 SD (Kalah SF1 vs Kalah SF2)", "date": "Selasa", "time": "09.00 - 09.20", "score": "-", "venue": "Indoor"},
+          {"text": "GRAND FINAL SD (2x12 mnt kotor) + Penyerahan Medali SD", "date": "Selasa", "time": "09.30 - 09.50", "score": "-", "venue": "Indoor"}
+        ]
+      },
+      "SMP": {
+        "teams": [
+          {"name": "SMPN 5 DEPOK B", "logo": "https://i.imgur.com/OduVWl7.png", "group": "A"},
+          {"name": "SMPIT AL-HAMIDIYAH A", "logo": "https://imgur.com/Lbkwwk0.png", "group": "A"},
+          {"name": "PESANTREN CENDIKIA AMANAH", "logo": "https://imgur.com/ItI3xIx.png", "group": "A"},
+          {"name": "PONPES NIDZOMUL KARIM", "logo": "https://imgur.com/CLsvYlK.png", "group": "A"},
+          {"name": "SMPN 1 DEPOK B", "logo": "https://imgur.com/x3f92oY.png", "group": "B"},
+          {"name": "SMPIF AL-FIKRI DEPOK", "logo": "https://imgur.com/lEwPtNq.png", "group": "B"},
+          {"name": "SMP TUGU IBU 1", "logo": "https://imgur.com/NPz3PPa.png", "group": "B"},
+          {"name": "MTS AL-KHAIRIYAH", "logo": "https://i.imgur.com/u03tvfL.png", "group": "B"},
+          {"name": "SMPN 30 DEPOK B", "logo": "https://imgur.com/m1nOe5H.png", "group": "C"},
+          {"name": "SMPN 5 DEPOK A", "logo": "https://i.imgur.com/OduVWl7.png", "group": "C"},
+          {"name": "SMPN 258 JAKARTA", "logo": "https://imgur.com/oeyK6Gc.png", "group": "C"},
+          {"name": "SMP BINA DIDAKTIKA", "logo": "https://imgur.com/LHHKH1O.png", "group": "C"},
+          {"name": "SMPN 242 JAKARTA A", "logo": "https://imgur.com/kiOxp0V.png", "group": "D"},
+          {"name": "SMPN 21 DEPOK A", "logo": "https://imgur.com/JsbyVai.png", "group": "D"},
+          {"name": "SMPI AL-ISTIQOMAH", "logo": "https://i.imgur.com/5YSAl25.png", "group": "D"},
+          {"name": "SMP PRISMA", "logo": "https://imgur.com/hDXVeMZ.png", "group": "D"},
+          {"name": "SMPN 21 DEPOK B", "logo": "https://imgur.com/JsbyVai.png", "group": "E"},
+          {"name": "SMPN 242 JAKARTA B", "logo": "https://imgur.com/kiOxp0V.png", "group": "E"},
+          {"name": "SMP AL-YUSUFIYAH", "logo": "https://imgur.com/K8ovyG3.png", "group": "E"},
+          {"name": "SMPN 1 DEPOK A", "logo": "https://imgur.com/x3f92oY.png", "group": "E"},
+          {"name": "SMPIT AL-HAMIDIYAH B", "logo": "https://imgur.com/Lbkwwk0.png", "group": "F"},
+          {"name": "SMPIT AL-HARAKI", "logo": "https://imgur.com/x0CFAal.png", "group": "F"},
+          {"name": "SMPN 30 DEPOK A", "logo": "https://imgur.com/m1nOe5H.png", "group": "F"},
+          {"name": "MTS AL-HAMIDIYAH", "logo": "https://imgur.com/fSjzqtH.png", "group": "F"},
+          {"name": "SMP AL-HAYYU KHAZANAH", "logo": "https://imgur.com/c9c2k9P.png", "group": "F"}
+        ],
+        "matches": [
+          {"a": 0, "b": 1, "group": "A", "date": "Sabtu", "time": "09.00 - 09.20", "score": "3 - 2", "venue": "Indoor", "ga": [["Fahmi", 2], ["Bilal", 1]], "gb": [["Akram", 1], ["Sembiring", 1]]},
+          {"a": 4, "b": 5, "group": "B", "date": "Sabtu", "time": "09.30 - 09.50", "score": "4 - 0", "venue": "Indoor", "ga": [["Danish Septianto", 1], ["Kanza Aquila Almer", 1], ["Nizham Herdiansyah", 1], ["Rezky Lutfi Saputra", 1]]},
+          {"a": 2, "b": 3, "group": "A", "date": "Sabtu", "time": "10.00 - 10.20", "score": "1 - 2", "venue": "Indoor", "ga": [["Noeris", 1]], "gb": [["Rafiq", 1], ["Yasin. A", 1]]},
+          {"a": 8, "b": 9, "group": "C", "date": "Sabtu", "time": "10.30 - 10.50", "score": "1 - 5", "venue": "Indoor", "oga": 1, "gb": [["Bubuh", 3], ["Rahman", 2]]},
+          {"a": 21, "b": 24, "group": "F", "date": "Sabtu", "time": "11.00 - 11.20", "score": "-", "venue": "Indoor"},
+          {"a": 10, "b": 11, "group": "C", "date": "Sabtu", "time": "11.30 - 11.50", "score": "2 - 4", "venue": "Indoor", "ga": [["Nadhif Ukail", 2]], "gb": [["Hifzi", 2], ["Akbar", 1], ["Yusuf", 1]]},
+          {"a": 1, "b": 3, "group": "A", "date": "Sabtu", "time": "13.00 - 13.20", "score": "1 - 3", "venue": "Indoor", "ga": [["Refan", 1]], "gb": [["Rasya", 2], ["Yasin. A", 1]]},
+          {"a": 0, "b": 2, "group": "A", "date": "Sabtu", "time": "13.30 - 13.50", "score": "2 - 0", "venue": "Indoor", "ga": [["Arya", 2]]},
+          {"a": 23, "b": 24, "group": "F", "date": "Sabtu", "time": "14.00 - 14.20", "score": "5 - 0", "venue": "Indoor", "ga": [["Riza", 2], ["Abiyan", 1], ["Alwai", 1], ["Pb", 1]]},
+          {"a": 14, "b": 15, "group": "D", "date": "Sabtu", "time": "14.30 - 14.50", "score": "5 - 3", "venue": "Indoor", "ga": [["Haikal.s", 2], ["Zainuri", 2], ["Alfatih", 1]], "gb": [["Lutfi", 2], ["Deva", 1]]},
+          {"a": 8, "b": 10, "group": "C", "date": "Sabtu", "time": "15.30 - 15.50", "score": "1 - 10", "venue": "Indoor", "ga": [["Gilbran", 1]], "gb": [["Fahri", 4], ["Nadhif Ukail", 3], ["Faiz", 1], ["Ozora", 1], ["Yardan", 1]]},
+          {"text": "Eval Futsal Harian, Persiapan Day 2", "date": "Sabtu", "time": "16.30 - 16.50", "score": "-", "venue": "Indoor & Outdoor"},
+          {"a": 16, "b": 17, "group": "E", "date": "Minggu", "time": "08.00 - 08.20", "score": "-", "venue": "Indoor"},
+          {"a": 20, "b": 21, "group": "F", "date": "Minggu", "time": "08.30 - 08.50", "score": "-", "venue": "Indoor"},
+          {"a": 18, "b": 19, "group": "E", "date": "Minggu", "time": "09.00 - 09.20", "score": "-", "venue": "Indoor"},
+          {"a": 22, "b": 23, "group": "F", "date": "Minggu", "time": "09.30 - 09.50", "score": "-", "venue": "Indoor"},
+          {"a": 9, "b": 11, "group": "C", "date": "Minggu", "time": "10.00 - 10.20", "score": "-", "venue": "Indoor"},
+          {"a": 12, "b": 13, "group": "D", "date": "Minggu", "time": "10.30 - 10.50", "score": "-", "venue": "Indoor"},
+          {"a": 6, "b": 7, "group": "B", "date": "Minggu", "time": "11.00 - 11.20", "score": "-", "venue": "Indoor"},
+          {"a": 16, "b": 18, "group": "E", "date": "Minggu", "time": "11.30 - 11.50", "score": "-", "venue": "Indoor"},
+          {"a": 13, "b": 14, "group": "D", "date": "Minggu", "time": "13.00 - 13.20", "score": "-", "venue": "Indoor"},
+          {"a": 4, "b": 7, "group": "B", "date": "Minggu", "time": "13.30 - 13.50", "score": "-", "venue": "Indoor"},
+          {"a": 1, "b": 2, "group": "A", "date": "Minggu", "time": "14.00 - 14.20", "score": "-", "venue": "Indoor"},
+          {"a": 5, "b": 6, "group": "B", "date": "Minggu", "time": "14.30 - 14.50", "score": "-", "venue": "Indoor"},
+          {"a": 20, "b": 22, "group": "F", "date": "Minggu", "time": "15.30 - 15.50", "score": "-", "venue": "Indoor"},
+          {"a": 12, "b": 15, "group": "D", "date": "Minggu", "time": "16.00 - 16.20", "score": "-", "venue": "Indoor"},
+          {"text": "Eval Futsal Harian, Persiapan Day 3", "date": "Minggu", "time": "16.30 - 16.50", "score": "-", "venue": "Indoor & Outdoor"},
+          {"a": 17, "b": 19, "group": "E", "date": "Senin", "time": "14.00 - 14.20", "score": "-", "venue": "Outdoor"},
+          {"a": 21, "b": 23, "group": "F", "date": "Senin", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor"},
+          {"a": 12, "b": 14, "group": "D", "date": "Senin", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor"},
+          {"text": "Persiapan Day 4", "date": "Senin", "time": "16.30 - 16.50", "score": "-", "venue": "Outdoor"},
+          {"a": 8, "b": 11, "group": "C", "date": "Selasa", "time": "10.00 - 10.20", "score": "-", "venue": "Indoor"},
+          {"a": 22, "b": 24, "group": "F", "date": "Selasa", "time": "10.30 - 10.50", "score": "-", "venue": "Indoor"},
+          {"a": 9, "b": 10, "group": "C", "date": "Selasa", "time": "11.00 - 11.20", "score": "-", "venue": "Indoor"},
+          {"a": 5, "b": 7, "group": "B", "date": "Selasa", "time": "11.30 - 11.50", "score": "-", "venue": "Indoor"},
+          {"a": 15, "b": 13, "group": "D", "date": "Selasa", "time": "13.00 - 13.20", "score": "-", "venue": "Indoor"},
+          {"a": 0, "b": 3, "group": "A", "date": "Selasa", "time": "13.30 - 13.50", "score": "-", "venue": "Indoor"},
+          {"a": 16, "b": 19, "group": "E", "date": "Selasa", "time": "14.00 - 14.20", "score": "-", "venue": "Indoor"},
+          {"a": 17, "b": 18, "group": "E", "date": "Selasa", "time": "14.30 - 14.50", "score": "-", "venue": "Indoor"},
+          {"a": 20, "b": 24, "group": "F", "date": "Selasa", "time": "15.30 - 15.50", "score": "-", "venue": "Indoor"},
+          {"text": "Persiapan Day 5", "date": "Selasa", "time": "16.00 - 16.20", "score": "-", "venue": "Indoor & Outdoor"},
+          {"a": 21, "b": 22, "group": "F", "date": "Rabu", "time": "09.00 - 09.20", "score": "-", "venue": "Indoor"},
+          {"a": 20, "b": 23, "group": "F", "date": "Rabu", "time": "09.30 - 09.50", "score": "-", "venue": "Indoor"},
+          {"a": 4, "b": 6, "group": "B", "date": "Rabu", "time": "10.00 - 10.20", "score": "-", "venue": "Indoor"}
+        ]
+      },
+      "SMA": {
+        "teams": [
+          {"name": "SMK PRISMA B", "logo": "https://imgur.com/pHkoWhZ.png", "group": "A"},
+          {"name": "SMAN 6 DEPOK A", "logo": "https://imgur.com/mg53uho.png", "group": "A"},
+          {"name": "MA AR-RIDHA", "logo": "https://imgur.com/FJsJnT7.png", "group": "A"},
+          {"name": "MA AL-HAMIDIYAH A", "logo": "https://imgur.com/fSjzqtH.png", "group": "A"},
+          {"name": "MA AL-HAMIDIYAH B", "logo": "https://imgur.com/fSjzqtH.png", "group": "B"},
+          {"name": "SMK WISATA INDO", "logo": "https://i.imgur.com/HmxeDCn.png", "group": "B"},
+          {"name": "SMK PRISMA A", "logo": "https://imgur.com/pHkoWhZ.png", "group": "B"},
+          {"name": "SMK YADIKA 12", "logo": "https://i.imgur.com/6cxLhvH.png", "group": "B"},
+          {"name": "SMAN 6 DEPOK B", "logo": "https://imgur.com/mg53uho.png", "group": "C"},
+          {"name": "SMAI DIAN DIDAKTIKA", "logo": "https://imgur.com/6J7HVUQ.png", "group": "C"},
+          {"name": "SMAN 5 DEPOK", "logo": "https://imgur.com/mW76GjN.png", "group": "C"},
+          {"name": "MA AL AMANAH", "logo": "https://imgur.com/r1VzwL6.png", "group": "C"},
+          {"name": "SMK SETIA NEGARA B", "logo": "https://imgur.com/Sa7uuVE.png", "group": "D"},
+          {"name": "SMAN 9 DEPOK", "logo": "https://imgur.com/40J4Ugz.png", "group": "D"},
+          {"name": "MA ISLAMIYAH", "logo": "https://i.imgur.com/tlDK2No.png", "group": "D"},
+          {"name": "SMK CITRA NEGARA", "logo": "https://i.imgur.com/CIJSuy9.png", "group": "D"},
+          {"name": "MA HIDAYATULLAH", "logo": "https://imgur.com/3Vvc0zT.png", "group": "E"},
+          {"name": "MAN 24 JAKARTA A", "logo": "https://i.imgur.com/GusulHj.png", "group": "E"},
+          {"name": "SMAIT AL-HARAKI", "logo": "https://imgur.com/NP72vkV.png", "group": "E"},
+          {"name": "SMAIT MADINATUL QURAN", "logo": "https://i.imgur.com/Cso790O.png", "group": "E"},
+          {"name": "MAN 24 JAKARTA B", "logo": "https://i.imgur.com/GusulHj.png", "group": "F"},
+          {"name": "SMK SETIA NEGARA A", "logo": "https://imgur.com/Sa7uuVE.png", "group": "F"},
+          {"name": "SMA AL-WILDAN 8 ISLAMIC", "logo": "https://i.imgur.com/q6RMRLZ.png", "group": "F"},
+          {"name": "SMK 62 JAKARTA", "logo": "https://imgur.com/T14uIuR.png", "group": "F"},
+          {"name": "SMA BINTARA", "logo": "https://imgur.com/6TuDdkc.png", "group": "F"}
+        ],
+        "matches": [
+          {"a": 1, "b": 2, "group": "A", "date": "Sabtu", "time": "09.00 - 09.20", "score": "3 - 2", "venue": "Outdoor", "ga": [["Fadillah", 1], ["Iqbal", 1], ["Mozez", 1]], "gb": [["Naqieb", 2]]},
+          {"a": 16, "b": 17, "group": "E", "date": "Sabtu", "time": "09.30 - 09.50", "score": "3 - 0", "venue": "Outdoor", "ga": [["El", 2], ["Ousmane", 1]]},
+          {"a": 9, "b": 10, "group": "C", "date": "Sabtu", "time": "10.00 - 10.20", "score": "1 - 0", "venue": "Outdoor", "ga": [["Radit", 1]]},
+          {"a": 6, "b": 7, "group": "B", "date": "Sabtu", "time": "10.30 - 10.50", "score": "1 - 4", "venue": "Outdoor", "ga": [["Ilal", 1]], "gb": [["Dicky", 3], ["Luan", 1]]},
+          {"a": 12, "b": 13, "group": "D", "date": "Sabtu", "time": "11.00 - 11.20", "score": "0 - 5", "venue": "Outdoor", "gb": [["Khalwani", 1], ["M. Hafiz", 1], ["Naufal Azmi Syathibi Lubis", 1], ["Rafa Arjuna", 1], ["Rahil Akyas", 1]]},
+          {"a": 14, "b": 15, "group": "D", "date": "Sabtu", "time": "11.30 - 11.50", "score": "3 - 6", "venue": "Outdoor", "ga": [["Fawaz", 1], ["Kemal", 1], ["Sahal", 1]], "gb": [["Georgie", 2], ["Hilmi", 2], ["Ryhan", 2]]},
+          {"a": 8, "b": 9, "group": "C", "date": "Sabtu", "time": "13.00 - 13.20", "score": "1 - 0", "venue": "Outdoor", "ga": [["Andi", 1]]},
+          {"a": 0, "b": 2, "group": "A", "date": "Sabtu", "time": "13.30 - 13.50", "score": "7 - 0", "venue": "Outdoor", "ga": [["Putra", 3], ["Yordan", 2], ["Ateng", 1], ["Lutfi", 1]]},
+          {"a": 10, "b": 11, "group": "C", "date": "Sabtu", "time": "14.00 - 14.20", "score": "1 - 4", "venue": "Outdoor", "ga": [["Futsal Lima", 1]], "gb": [["Fahri", 1], ["Fatah", 1], ["Linggar", 2]]},
+          {"a": 20, "b": 21, "group": "F", "date": "Sabtu", "time": "14.30 - 14.50", "score": "4 - 0", "venue": "Outdoor", "ga": [["Yazid", 3], ["Dika", 1]]},
+          {"a": 22, "b": 24, "group": "F", "date": "Sabtu", "time": "15.30 - 15.50", "score": "4 - 2", "venue": "Outdoor", "ga": [["Khalil", 3], ["Arren", 1]], "gb": [["Arjuna", 1], ["Jibril", 1]]},
+          {"a": 12, "b": 14, "group": "D", "date": "Sabtu", "time": "16.00 - 16.20", "score": "3 - 2", "venue": "Outdoor", "ga": [["Aimar", 1], ["Dimas", 1], ["Viindra", 1]], "gb": [["Ferdinand", 2]]},
+          {"text": "Eval Futsal Harian, Persiapan Day 2", "date": "Sabtu", "time": "16.30 - 16.50", "score": "-", "venue": "Indoor & Outdoor"},
+          {"a": 4, "b": 5, "group": "B", "date": "Minggu", "time": "08.00 - 08.20", "score": "-", "venue": "Outdoor"},
+          {"a": 17, "b": 19, "group": "E", "date": "Minggu", "time": "08.30 - 08.50", "score": "-", "venue": "Outdoor"},
+          {"a": 0, "b": 1, "group": "A", "date": "Minggu", "time": "09.00 - 09.20", "score": "-", "venue": "Outdoor"},
+          {"a": 22, "b": 23, "group": "F", "date": "Minggu", "time": "09.30 - 09.50", "score": "-", "venue": "Outdoor"},
+          {"a": 8, "b": 10, "group": "C", "date": "Minggu", "time": "10.00 - 10.20", "score": "-", "venue": "Outdoor"},
+          {"a": 21, "b": 24, "group": "F", "date": "Minggu", "time": "10.30 - 10.50", "score": "-", "venue": "Outdoor"},
+          {"a": 1, "b": 3, "group": "A", "date": "Minggu", "time": "11.00 - 11.20", "score": "-", "venue": "Outdoor"},
+          {"a": 16, "b": 18, "group": "E", "date": "Minggu", "time": "11.30 - 11.50", "score": "-", "venue": "Outdoor"},
+          {"a": 5, "b": 7, "group": "B", "date": "Minggu", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor"},
+          {"a": 0, "b": 3, "group": "A", "date": "Minggu", "time": "13.30 - 13.50", "score": "-", "venue": "Outdoor"},
+          {"a": 18, "b": 19, "group": "E", "date": "Minggu", "time": "14.00 - 14.20", "score": "-", "venue": "Outdoor"},
+          {"a": 20, "b": 22, "group": "F", "date": "Minggu", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor"},
+          {"a": 4, "b": 6, "group": "B", "date": "Minggu", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor"},
+          {"a": 23, "b": 24, "group": "F", "date": "Minggu", "time": "16.00 - 16.20", "score": "-", "venue": "Outdoor"},
+          {"text": "Eval Futsal Harian, Persiapan Day 3", "date": "Minggu", "time": "16.30 - 16.50", "score": "-", "venue": "Indoor & Outdoor"},
+          {"a": 2, "b": 3, "group": "A", "date": "Senin", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor"},
+          {"a": 21, "b": 23, "group": "F", "date": "Senin", "time": "13.30 - 13.50", "score": "-", "venue": "Outdoor"},
+          {"a": 17, "b": 18, "group": "E", "date": "Senin", "time": "16.00 - 16.20", "score": "-", "venue": "Outdoor"},
+          {"text": "Persiapan Day 4", "date": "Senin", "time": "16.30 - 16.50", "score": "-", "venue": "Outdoor"},
+          {"a": 8, "b": 11, "group": "C", "date": "Selasa", "time": "09.00 - 09.20", "score": "-", "venue": "Outdoor"},
+          {"a": 12, "b": 15, "group": "D", "date": "Selasa", "time": "09.30 - 09.50", "score": "-", "venue": "Outdoor"},
+          {"a": 4, "b": 7, "group": "B", "date": "Selasa", "time": "10.00 - 10.20", "score": "-", "venue": "Outdoor"},
+          {"a": 13, "b": 14, "group": "D", "date": "Selasa", "time": "10.30 - 10.50", "score": "-", "venue": "Outdoor"},
+          {"a": 20, "b": 23, "group": "F", "date": "Selasa", "time": "11.00 - 11.20", "score": "-", "venue": "Outdoor"},
+          {"a": 5, "b": 6, "group": "B", "date": "Selasa", "time": "11.30 - 11.50", "score": "-", "venue": "Outdoor"},
+          {"a": 13, "b": 15, "group": "D", "date": "Selasa", "time": "13.00 - 13.20", "score": "-", "venue": "Outdoor"},
+          {"a": 9, "b": 11, "group": "C", "date": "Selasa", "time": "13.30 - 13.50", "score": "-", "venue": "Outdoor"},
+          {"a": 21, "b": 22, "group": "F", "date": "Selasa", "time": "14.00 - 14.20", "score": "-", "venue": "Outdoor"},
+          {"a": 20, "b": 24, "group": "F", "date": "Selasa", "time": "14.30 - 14.50", "score": "-", "venue": "Outdoor"},
+          {"a": 16, "b": 19, "group": "E", "date": "Selasa", "time": "15.30 - 15.50", "score": "-", "venue": "Outdoor"},
+          {"text": "Persiapan Day 5", "date": "Selasa", "time": "16.00 - 16.20", "score": "-", "venue": "Indoor & Outdoor"}
+        ]
+      }
+    };
 
-  if (!Array.isArray(hasil.pemain)) {
-    throw new Error("Format data pemain tidak valid.");
-  }
+    /* Kartu kuning / merah per tim: [["Nomor. Nama pemain", kuning, merah], ...] — tambah di sini kalau ada kartu baru */
+    const KARTU = {
+      "MA HIDAYATULLAH": [["1. The Great", 1, 0]],
+      "MAN 24 JAKARTA A": [["10. Baihaqie", 1, 0]],
+      "MAN 24 JAKARTA B": [["99. Putra", 2, 1]],
+      "SMK PRISMA A": [["10. Ajay", 1, 0]],
+      "SMK PRISMA B": [["46. Arlan", 1, 0]],
+      "SMK SETIA NEGARA A": [["11. Faruq", 1, 0]],
+      "SMPN 258 JAKARTA": [["7. Ozora", 1, 0], ["9. Revin Dio", 1, 0]],
+      "SMPN 5 DEPOK A": [["6. Jaki", 1, 0]]
+    };
 
-  pemain = hasil.pemain;
-  if (Array.isArray(hasil.tercatat)) tercatat = hasil.tercatat;
-  if (Array.isArray(hasil.log)) { log = hasil.log; adaLog = true; }
-  tampil();
-  return hasil;
-}
+    let currentCat = 'SD';
+    let query = '';
 
-function sel(tr, teks, kelas) {
-  const td = tr.insertCell();
-  td.textContent = teks;
-  if (kelas) td.className = kelas;
-  return td;
-}
+    /* total kartu per tim (dari KARTU) */
+    function kartuTim(name) {
+      return (KARTU[name] || []).reduce((a, [, y, r]) => ({ y: a.y + y, r: a.r + r }), { y: 0, r: 0 });
+    }
+    const kotak = (n, warna) => n > 0 ? '<span class="inline-block w-2.5 h-3.5 rounded-sm ' + warna + ' align-middle mr-1"></span><b>' + n + '</b>' : '<span class="text-emerald-500">0</span>';
 
-/* ---------- Jadwal ---------- */
+    /* ===== PENCARIAN ===== */
+    function norm(s) {
+      return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    function compact(s) {
+      return norm(s).replace(/ /g, '');
+    }
+    function matchesQuery(text) {
+      if (!query) return true;
+      const q = norm(query);
+      if (!q) return true;
+      const n = norm(text);
+      return q.split(' ').every((w) => n.includes(w)) || compact(text).includes(compact(query));
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
-function barisJadwal(m) {
-  if (m.ket) {
-    const d = el("div", "laga ket" + (m.tutup ? " tutup" : ""));
-    d.append(el("span", "jam", jamTeks(m)));
-    const isi = el("span");
-    isi.append(el("span", "lap", m.lap), document.createTextNode(m.ket));
-    d.append(isi);
-    return d;
-  }
+    /* ===== LOGO ===== */
+    const DEFAULT_LOGO = 'https://i.imgur.com/aYj0llx.png';
+    function logoUrl(u) {
+      return String(u || DEFAULT_LOGO).replace('//imgur.com/', '//i.imgur.com/');
+    }
+    function logoErr(img) {
+      if (img.dataset.fb) { img.style.display = 'none'; return; }
+      img.dataset.fb = '1';
+      img.src = DEFAULT_LOGO;
+    }
 
-  const idx = JADWAL.indexOf(m);
-  const b = el("button", "laga" + (idx === terpilih ? " aktif" : ""));
-  b.type = "button";
-  b.append(el("span", "jam", jamTeks(m)));
+    function hl(text) {
+      const safe = esc(text);
+      const words = norm(query).split(' ').filter(Boolean);
+      if (!words.length) return safe;
+      const re = new RegExp('(' + words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+      return safe.replace(re, '<mark class="hl">$1</mark>');
+    }
 
-  const isi = el("span");
-  isi.append(el("span", "lap", m.lap), document.createTextNode(m.a + " vs " + m.b));
-  if (tercatat.includes(idLaga(m))) isi.append(el("span", "cek", "✓ Sudah dicatat"));
-  b.append(isi);
-
-  b.addEventListener("click", () => pilihLaga(idx));
-  return b;
-}
-
-function renderChipHari() {
-  $("chipsHari").replaceChildren(...HARI.map(h => {
-    const b = el("button", h.tgl === hariAktif ? "aktif" : "", h.label);
-    b.type = "button";
-    b.addEventListener("click", () => {
-      hariAktif = h.tgl;
-      renderChipHari();
+    function renderAll() {
       renderJadwal();
-    });
-    return b;
-  }));
-  $("namaHari").textContent = hariDari(hariAktif).nama;
-}
-
-function renderJadwal() {
-  const kata = $("cari").value.trim().toLowerCase();
-  const box = $("jadwal");
-  box.replaceChildren();
-
-  let adaSebelumnya = false;
-
-  [1, 2, 3].forEach(s => {
-    const baris = JADWAL
-      .filter(m => m.tgl === hariAktif && m.sesi === s)
-      .filter(m => filterLap === "Semua" || m.lap === filterLap)
-      .filter(m => !kata || (!m.ket && (idLaga(m) + " " + jamTeks(m)).toLowerCase().includes(kata)))
-      .sort((x, y) => x.mulai.localeCompare(y.mulai) || x.lap.localeCompare(y.lap));
-
-    if (!baris.length) return;
-    if (adaSebelumnya) box.append(el("div", "ishoma", "ISHOMA"));
-    adaSebelumnya = true;
-    baris.forEach(m => box.append(barisJadwal(m)));
-  });
-
-  if (!adaSebelumnya) box.append(el("div", "info-kosong", "Tidak ada pertandingan yang cocok."));
-}
-
-function pilihLaga(idx) {
-  terpilih = idx;
-  $("unduh").hidden = true;
-  renderJadwal();
-  renderInput();
-  $("catat").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-/* ---------- Input hasil (dua tim) ---------- */
-
-function blokTim(nama) {
-  const wrap = el("div", "tim-blok");
-  wrap.dataset.tim = nama;
-  wrap.append(el("h3", "", nama));
-
-  const fb = el("label", "bundir-tim", "🙃 Gol bunuh diri (oleh tim ini)");
-  const ib = document.createElement("input");
-  Object.assign(ib, { type: "number", step: 1, value: "", placeholder: "0", name: "bundirTim" });
-  fb.append(ib, el("small", "", "Gol masuk ke gawang sendiri, otomatis jadi gol untuk lawan. Tidak perlu pilih pemain."));
-  wrap.append(fb);
-
-  const anggota = pemain.filter(p => p.tim === nama);
-
-  if (!anggota.length) {
-    wrap.append(el("div", "kosong", "Tim ini belum mengirim data pemain (belum daftar)."));
-    return wrap;
-  }
-
-  const tw = el("div", "table-wrap");
-  const tabel = el("table");
-  const kepala = tabel.createTHead().insertRow();
-  [["Pemain", "kiri"], ["Gol"], ["Kuning"], ["Merah"]].forEach(([t, k]) => {
-    const th = el("th", k || "", t);
-    kepala.append(th);
-  });
-
-  const tb = tabel.createTBody();
-  tb.dataset.tim = nama;
-
-  anggota.forEach(p => {
-    const tr = tb.insertRow();
-    tr.dataset.nomor = p.nomor;
-    tr.dataset.id = p.id;
-
-    const kolomNama = sel(tr, p.nomor + ". " + p.nama, "kiri");
-    const info = document.createElement("small");
-    info.textContent = p.status + " · Total G" + p.gol + " K" + p.kuning + " M" + p.merah;
-    kolomNama.append(info);
-
-    ["gol", "kuning", "merah"].forEach(k => {
-      const input = document.createElement("input");
-      Object.assign(input, { type: "number", step: 1, value: "", placeholder: "0", name: k });
-      input.setAttribute("aria-label", k + " " + p.nama);
-      tr.insertCell().append(input);
-    });
-  });
-
-  tw.append(tabel);
-  wrap.append(tw);
-  return wrap;
-}
-
-function renderInput() {
-  const m = terpilih === null ? null : JADWAL[terpilih];
-  $("catat").hidden = !m;
-  if (!m) return;
-
-  $("infoLaga").textContent =
-    hariDari(m.tgl).nama + " · Lapangan " + m.lap + " · " + jamTeks(m) + " · " + m.a + " vs " + m.b +
-    (tercatat.includes(idLaga(m)) ? "  ✓ sudah dicatat" : "");
-
-  $("blokTim").replaceChildren(blokTim(m.a), blokTim(m.b));
-  $("tanpaKejadian").checked = false;
-}
-
-/* ---------- Rincian per pertandingan ---------- */
-
-function renderRincian() {
-  const pilih = $("rincianTim");
-  const dipilih = pilih.value;
-  const daftarTim = [...new Set(pemain.map(p => p.tim))]
-    .sort((a, b) => a.localeCompare(b, "id", { numeric: true, sensitivity: "base" }));
-
-  pilih.replaceChildren(new Option("-- Pilih tim --", ""), ...daftarTim.map(t => new Option(t, t)));
-  pilih.value = daftarTim.includes(dipilih) ? dipilih : "";
-
-  const box = $("rincian");
-  box.replaceChildren();
-  if (!pilih.value) return;
-
-  if (!adaLog) {
-    box.append(el("div", "kosong", "Data rincian belum dikirim server. Pastikan api/admin.js sudah versi terbaru."));
-    return;
-  }
-
-  const semuaBaris = log.filter(l => l.tim === pilih.value);
-  const tanpaPemain = l => l.nomor === null || l.nomor === undefined;
-  const kosongLaga = semuaBaris.filter(l => tanpaPemain(l) && l.nama === "Tanpa gol/kartu");
-  const bunuh = semuaBaris.filter(l => tanpaPemain(l) && l.nama !== "Tanpa gol/kartu");
-  const baris = semuaBaris.filter(l => !tanpaPemain(l));
-  const dariLawan = bundirDariLawan(pilih.value);
-  if (!semuaBaris.length && !dariLawan.length) {
-    box.append(el("div", "info-kosong", "Belum ada pertandingan yang dicatat untuk tim ini."));
-    return;
-  }
-
-  // Kelompokkan per pemain, urut sesuai waktu dicatat
-  const grup = new Map();
-  baris.forEach(l => {
-    const k = l.nomor + "|" + l.nama;
-    if (!grup.has(k)) grup.set(k, []);
-    grup.get(k).push(l);
-  });
-
-  [...grup.values()].sort((a, b) => a[0].nomor - b[0].nomor).forEach(rows => {
-    const blok = el("div", "pemain-rincian");
-    blok.append(el("h3", "", rows[0].nomor + ". " + rows[0].nama));
-
-    const tw = el("div", "table-wrap");
-    const tabel = el("table");
-    const kepala = tabel.createTHead().insertRow();
-    [["Pertandingan", "kiri"], ["Gol"], ["Kuning"], ["Merah"]].forEach(([t, k]) => kepala.append(el("th", k || "", t)));
-
-    const tb = tabel.createTBody();
-    rows.forEach(l => {
-      const tr = tb.insertRow();
-      sel(tr, l.laga || "-", "kiri laga-teks");
-      sel(tr, l.gol);
-      sel(tr, l.kuning);
-      sel(tr, l.merah);
-    });
-
-    if (rows.length > 1) {
-      const tr = tb.insertRow();
-      tr.className = "total";
-      sel(tr, "Total (" + rows.length + " laga)", "kiri");
-      ["gol", "kuning", "merah"].forEach(k => sel(tr, rows.reduce((a, l) => a + Number(l[k] || 0), 0)));
+      renderKlasemen();
+      renderTim();
+      renderTop();
+      renderKartu();
+      updateSearchInfo();
+    }
+    function setQuery(v) {
+      query = v;
+      document.getElementById('searchClear').classList.toggle('hidden', !v);
+      renderAll();
+    }
+    function clearSearch() {
+      const el = document.getElementById('teamSearch');
+      el.value = '';
+      setQuery('');
+      el.focus();
+    }
+    function updateSearchInfo() {
+      const el = document.getElementById('searchInfo');
+      if (!norm(query)) { el.textContent = ''; return; }
+      const n = DATA[currentCat].teams.filter((t) => matchesQuery(t.name)).length;
+      el.textContent = n ? n + ' tim ditemukan di kategori ' + currentCat : 'Tidak ada tim yang cocok di kategori ' + currentCat;
     }
 
-    tw.append(tabel);
-    blok.append(tw);
-    box.append(blok);
-  });
-
-  if (bunuh.length) {
-    const blok = el("div", "pemain-rincian");
-    blok.append(el("h3", "", "🙃 Gol bunuh diri (oleh tim ini)"));
-    bunuh.forEach(l => blok.append(el("div", "detail-item", (l.laga || "-") + " — " + Number(l.bundir || 0) + " gol")));
-    box.append(blok);
-  }
-
-  if (kosongLaga.length) {
-    const blok = el("div", "pemain-rincian");
-    blok.append(el("h3", "", "⚪ Pertandingan tanpa gol dan kartu"));
-    kosongLaga.forEach(l => blok.append(el("div", "detail-item", l.laga || "-")));
-    box.append(blok);
-  }
-
-  if (dariLawan.length) {
-    const blok = el("div", "pemain-rincian");
-    blok.append(el("h3", "", "🙃 Gol bunuh diri musuh (jadi gol tim ini)"));
-    dariLawan.forEach(l => blok.append(el("div", "detail-item", (l.laga || "-") + " — " + Number(l.bundir || 0) + " gol")));
-    box.append(blok);
-  }
-}
-
-/* ---------- Rekap ---------- */
-
-// Jumlah pertandingan yang sudah dimainkan tim: "sudah/total"
-function mainTeks(tim) {
-  const jadwal = jadwalTim(tim);
-  const dicatat = new Set(log.filter(l => l.tim === tim).map(l => l.laga));
-  const sekarang = Date.now();
-  let main = 0;
-
-  jadwal.forEach(j => {
-    const m = JADWAL.find(x => !x.ket && x.tgl === j.tgl && x.lap === j.lap && x.mulai === j.mulai);
-    const lewat = new Date(j.tgl + "T" + j.selesai.replace(".", ":") + ":00").getTime() <= sekarang;
-    if (lewat || (m && dicatat.has(idLaga(m)))) main++;
-  });
-
-  return main + "/" + jadwal.length;
-}
-
-const bundirTim = t => log.filter(l => l.tim === t).reduce((a, l) => a + Number(l.bundir || 0), 0);
-
-// Gol bunuh diri yang dilakukan LAWAN tim t (jadi gol untuk tim t): baris log {laga, bundir, ...}
-function bundirDariLawan(t) {
-  const peta = new Map();
-  JADWAL.forEach(m => { if (!m.ket) peta.set(idLaga(m).slice(0, 80), m); });
-  return log.filter(l => {
-    if (!Number(l.bundir || 0)) return false;
-    const m = peta.get(l.laga);
-    return m && (m.a === l.tim || m.b === l.tim) && (m.a === l.tim ? m.b : m.a) === t;
-  });
-}
-const golDariLawan = t => bundirDariLawan(t).reduce((a, l) => a + Number(l.bundir || 0), 0);
-
-function detailTim(anggota, bundir, hadiah) {
-  const wrap = el("div");
-  [["⚽ Pencetak gol", "gol", "gol"], ["🟨 Kartu kuning", "kuning", "kartu"], ["🟥 Kartu merah", "merah", "kartu"]]
-    .forEach(([judul, kunci, satuan]) => {
-      wrap.append(el("div", "detail-judul", judul));
-      const isi = anggota.filter(p => Number(p[kunci]) > 0).sort((a, b) => b[kunci] - a[kunci]);
-      if (!isi.length) return wrap.append(el("div", "detail-kosong", "Belum ada"));
-      isi.forEach(p => wrap.append(el("div", "detail-item", p.nomor + ". " + p.nama + " — " + p[kunci] + " " + satuan)));
-    });
-  if (hadiah) {
-    wrap.append(el("div", "detail-judul", "🙃 Gol bunuh diri musuh"));
-    wrap.append(el("div", "detail-item", hadiah + " gol (dari gol bunuh diri lawan, sudah dihitung di kolom Gol)"));
-  }
-  if (bundir) {
-    wrap.append(el("div", "detail-judul", "🙃 Gol bunuh diri"));
-    wrap.append(el("div", "detail-item", bundir + " gol (masuk ke gawang sendiri)"));
-  }
-  return wrap;
-}
-
-function renderRekap() {
-  const semuaTim = [...new Set(pemain.map(p => p.tim))]
-    .sort((a, b) => a.localeCompare(b, "id", { numeric: true, sensitivity: "base" }));
-
-  $("rekap").replaceChildren();
-
-  semuaTim.forEach(t => {
-    const anggota = pemain.filter(p => p.tim === t);
-    const buka = terbuka.has(t);
-    const tr = $("rekap").insertRow();
-    tr.className = "baris-tim";
-
-    sel(tr, (buka ? "▾ " : "▸ ") + t, "kiri");
-    sel(tr, mainTeks(t));
-    const hadiah = golDariLawan(t);
-    ["gol", "kuning", "merah"].forEach(k => {
-      const total = anggota.reduce((a, p) => a + Number(p[k] || 0), 0);
-      sel(tr, k === "gol" ? total + hadiah : total);
-    });
-    sel(tr, bundirTim(t));
-
-    tr.addEventListener("click", () => {
-      if (terbuka.has(t)) terbuka.delete(t); else terbuka.add(t);
-      renderRekap();
-    });
-
-    if (buka) {
-      const d = $("rekap").insertRow();
-      d.className = "detail-tim";
-      const td = d.insertCell();
-      td.colSpan = 6;
-      td.append(detailTim(anggota, bundirTim(t), golDariLawan(t)));
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
     }
-  });
-}
 
-function tampil() {
-  renderChipHari();
-  renderJadwal();
-  renderInput();
-  renderRincian();
-
-  renderRekap();
-
-  $("skor").replaceChildren();
-
-  pemain
-    .filter(p => p.gol > 0)
-    .sort((a, b) => b.gol - a.gol)
-    .forEach(p => {
-      const tr = $("skor").insertRow();
-      sel(tr, p.nama + " (" + p.tim + ")", "kiri");
-      sel(tr, p.gol);
-    });
-}
-
-async function jalankan(tombol, kerja, sukses) {
-  tombol.disabled = true;
-  pesan("Memproses...", "ok");
-
-  try {
-    await kerja();
-    pesan(sukses, "ok");
-  } catch (err) {
-    pesan("Gagal: " + err.message, "err");
-  } finally {
-    tombol.disabled = false;
-  }
-}
-
-/* ---------- Event ---------- */
-
-$("login").addEventListener("submit", e => {
-  e.preventDefault();
-
-  pin = $("pin").value.trim();
-
-  if (!pin) {
-    return pesan("Masukkan PIN terlebih dahulu.", "err");
-  }
-
-  jalankan(
-    e.submitter || e.target.querySelector("button[type=submit]"),
-    async () => {
-      await kirim({ aksi: "ambil" });
-      $("login").hidden = true;
-      $("panel").hidden = false;
-    },
-    "Berhasil masuk."
-  );
-});
-
-document.querySelectorAll("#chips button").forEach(b => {
-  b.addEventListener("click", () => {
-    filterLap = b.dataset.lap;
-    document.querySelectorAll("#chips button").forEach(x => x.classList.toggle("aktif", x === b));
-    renderJadwal();
-  });
-});
-
-$("cari").addEventListener("input", renderJadwal);
-$("rincianTim").addEventListener("change", renderRincian);
-
-$("muat").addEventListener("click", e => {
-  jalankan(
-    e.currentTarget,
-    () => kirim({ aksi: "ambil" }),
-    "Data terbaru berhasil dimuat."
-  );
-});
-
-$("keluar").addEventListener("click", () => {
-  pin = "";
-  pemain = [];
-  tercatat = [];
-  log = [];
-  adaLog = false;
-  terbuka.clear();
-  terpilih = null;
-  filterLap = "Semua";
-  hariAktif = hariIni();
-
-  $("unduh").hidden = true;
-  $("catat").hidden = true;
-  $("pin").value = "";
-  $("cari").value = "";
-  document.querySelectorAll("#chips button").forEach(x => x.classList.toggle("aktif", x.dataset.lap === "Semua"));
-  $("login").hidden = false;
-  $("panel").hidden = true;
-
-  pesan("Kamu telah keluar dari admin.", "ok");
-});
-
-function ambilHasil() {
-  return [...$("blokTim").querySelectorAll(".tim-blok")]
-    .map(blok => {
-      const tb = blok.querySelector("tbody");
-      const catatan = !tb ? [] : [...tb.rows]
-        .map(tr => {
-          const c = { nomor: tr.dataset.nomor };
-          if (tr.dataset.id && tr.dataset.id !== "undefined") c.id = tr.dataset.id;
-          tr.querySelectorAll("input").forEach(input => {
-            c[input.name] = Number(input.value || 0);
-          });
-          return c;
-        })
-        .filter(c => c.gol || c.kuning || c.merah);
-      const bundir = Number(blok.querySelector("input[name=bundirTim]").value || 0);
-      return { tim: blok.dataset.tim, catatan, bundir };
-    })
-    .filter(h => h.catatan.length || h.bundir);
-}
-
-function buatTeks(m, hasil) {
-  const baris = [
-    "HASIL PERTANDINGAN - AHA FEST 2026",
-    "Pertandingan: " + m.a + " vs " + m.b,
-    "Hari/tanggal: " + hariDari(m.tgl).nama,
-    "Lapangan: " + m.lap + " (" + jamTeks(m) + ")",
-    "Dicatat: " + new Date().toLocaleString("id-ID")
-  ];
-
-  hasil.forEach(h => {
-    const total = k => h.catatan.reduce((a, c) => a + c[k], 0);
-
-    baris.push("", "Tim: " + h.tim, "Pemain:");
-
-    h.catatan.forEach(c => {
-      const p = pemain.find(x => x.tim === h.tim &&
-        (c.id !== undefined ? String(x.id) === String(c.id) : String(x.nomor) === String(c.nomor)));
-      baris.push(
-        "- " + c.nomor + ". " + (p ? p.nama : "?") +
-        " | Gol: " + c.gol + " | Kuning: " + c.kuning + " | Merah: " + c.merah
-      );
-    });
-
-    baris.push(
-      "Total gol: " + total("gol"),
-      "Total kartu kuning: " + total("kuning"),
-      "Total kartu merah: " + total("merah")
-    );
-    if (h.bundir) baris.push("Gol bunuh diri (oleh tim ini): " + h.bundir);
-    if (h.kosong) baris.push("Tidak ada gol maupun kartu di pertandingan ini.");
-  });
-
-  const nama = "hasil-" + (m.tgl + "-" + m.lap + "-" + m.mulai + "-" + m.a + "-vs-" + m.b)
-    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) + ".txt";
-
-  return { teks: baris.join("\n"), nama };
-}
-
-$("catat").addEventListener("submit", e => {
-  e.preventDefault();
-
-  const m = terpilih === null ? null : JADWAL[terpilih];
-  if (!m) return pesan("Pilih pertandingan dulu.", "err");
-
-  let hasil = ambilHasil();
-
-  if ($("tanpaKejadian").checked) {
-    if (hasil.length) {
-      return pesan("Hapus centang \"tanpa gol dan tanpa kartu\" kalau ada gol atau kartu yang diisi.", "err");
+    function switchFutsalTab(tab) {
+      ['jadwal', 'klasemen', 'tim', 'top', 'kartu'].forEach((t) => {
+        document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+        document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
+      });
     }
-    hasil = [m.a, m.b].map(t => ({ tim: t, catatan: [], bundir: 0, kosong: true }));
-  }
 
-  if (!hasil.length) {
-    return pesan("Belum ada gol atau kartu yang diisi. Kalau memang 0-0 tanpa kartu, centang pilihan di bawah.", "err");
-  }
+    function setCategory(cat) {
+      currentCat = cat;
+      Object.keys(DATA).forEach((c) => {
+        const b = document.getElementById('catBtn-' + c);
+        b.classList.toggle('active', c === cat);
+        b.setAttribute('aria-pressed', c === cat);
+      });
+      renderAll();
+    }
 
-  if (tercatat.includes(idLaga(m)) &&
-      !confirm("Pertandingan ini sudah pernah dicatat. Tetap tambahkan statistik lagi?")) {
-    return;
-  }
+    /* ===== SKOR, POIN & KLASEMEN (menang 3, seri 1, kalah 0) ===== */
+    function parseScore(m) {
+      const r = /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(m.score || '');
+      return r ? [+r[1], +r[2]] : null;
+    }
 
-  const { teks, nama } = buatTeks(m, hasil);
+    function calcStats(cat) {
+      const { teams, matches } = DATA[cat];
+      const s = teams.map(() => ({ p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }));
+      matches.forEach((m) => {
+        if (m.a == null) return;
+        const sc = parseScore(m);
+        if (!sc) return;
+        const x = sc[0], y = sc[1], A = s[m.a], B = s[m.b];
+        A.p++; B.p++; A.gf += x; A.ga += y; B.gf += y; B.ga += x;
+        if (x > y) { A.w++; A.pts += 3; B.l++; }
+        else if (x < y) { B.w++; B.pts += 3; A.l++; }
+        else { A.d++; B.d++; A.pts++; B.pts++; }
+      });
+      return s;
+    }
 
-  jalankan(
-    e.submitter || e.target.querySelector("button[type=submit]"),
-    async () => {
-      await kirim({ aksi: "catat", laga: idLaga(m), hasil });
+    function groupOf(cat, i) {
+      const t = DATA[cat].teams[i];
+      if (t && t.group) return t.group;
+      const m = DATA[cat].matches.find((x) => x.group && (x.a === i || x.b === i));
+      return m ? m.group : null;
+    }
+    function groupsOf(cat) {
+      return [...new Set(DATA[cat].teams.map((t, i) => groupOf(cat, i)).filter(Boolean))].sort();
+    }
+    // urutan klasemen: poin, selisih gol, gol masuk, lalu nama
+    function sortedGroup(cat, g, st) {
+      const teams = DATA[cat].teams, ids = [];
+      teams.forEach((t, k) => { if (groupOf(cat, k) === g) ids.push(k); });
+      return ids.sort((x, y) =>
+        st[y].pts - st[x].pts ||
+        (st[y].gf - st[y].ga) - (st[x].gf - st[x].ga) ||
+        st[y].gf - st[x].gf ||
+        teams[x].name.localeCompare(teams[y].name));
+    }
+    function resultOf(m, i) {
+      const sc = parseScore(m);
+      if (!sc) return null;
+      const me = m.a === i ? sc[0] : sc[1], op = m.a === i ? sc[1] : sc[0];
+      return { me, op, k: me > op ? 'M' : me < op ? 'K' : 'S' };
+    }
 
-      hasilTerakhir = teks;
-      namaFileTerakhir = nama;
-      $("unduh").hidden = false;
-    },
-    "Hasil pertandingan berhasil disimpan."
-  );
-});
+    /* ===== PENCETAK GOL ===== */
+    function scorersOf(cat, i) {
+      const map = {};
+      let og = 0;
+      DATA[cat].matches.forEach((m) => {
+        if (m.a == null) return;
+        if (m.a === i) { (m.ga || []).forEach(([n, c]) => { map[n] = (map[n] || 0) + c; }); og += m.oga || 0; }
+        if (m.b === i) { (m.gb || []).forEach(([n, c]) => { map[n] = (map[n] || 0) + c; }); og += m.ogb || 0; }
+      });
+      const p = Object.entries(map).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+      return { p, og };
+    }
 
-$("unduh").addEventListener("click", () => {
-  const blob = new Blob([hasilTerakhir], { type: "text/plain;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = namaFileTerakhir;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(a.href);
-});
-</script>
+    function golHtml(i) {
+      const g = scorersOf(currentCat, i);
+      const judul = '<h4 class="text-accent text-sm font-semibold pt-1"><i class="fas fa-futbol mr-1"></i>Pencetak Gol</h4>';
+      if (!g.p.length && !g.og) return judul + '<p class="text-emerald-300 text-sm">Belum ada gol tercatat.</p>';
+      return judul + '<div class="bg-secondary/50 border border-emerald-700 rounded-xl divide-y divide-emerald-800">' +
+        g.p.map(([n, c]) => '<div class="flex justify-between px-4 py-2 text-sm"><span>' + esc(n) + '</span><span class="text-accent font-bold">' + c + ' gol</span></div>').join('') +
+        (g.og ? '<div class="flex justify-between px-4 py-2 text-sm text-emerald-300"><span>Gol bunuh diri lawan</span><span class="font-bold">' + g.og + ' gol</span></div>' : '') +
+        '</div>';
+    }
 
+    /* ===== RENDER: JADWAL (per hari) ===== */
+    const DAY_DATES = { Sabtu: 12, Minggu: 13, Senin: 14, Selasa: 15, Rabu: 16 };  // tanggal Desember 2026
+    const dayPick = {};
+    function daysOf(cat) { return [...new Set(DATA[cat].matches.map((m) => m.date))]; }
+    // hari yang dibuka: pilihan terakhir, kalau belum ada pakai hari ini (kalau masuk jadwal), kalau tidak hari pertama
+    function activeDay(cat) {
+      const days = daysOf(cat);
+      if (dayPick[cat] && days.includes(dayPick[cat])) return dayPick[cat];
+      const d = new Date();
+      if (d.getFullYear() === 2026 && d.getMonth() === 11) {
+        const hit = days.find((x) => DAY_DATES[x] === d.getDate());
+        if (hit) return hit;
+      }
+      return days[0];
+    }
+    function setDay(d) { dayPick[currentCat] = d; renderJadwal(); }
+
+    function renderJadwal() {
+      const { teams, matches } = DATA[currentCat];
+      const body = document.getElementById('jadwalBody');
+      const searching = !!norm(query);
+      const cur = activeDay(currentCat);
+      document.getElementById('dayChips').innerHTML = daysOf(currentCat).map((d) =>
+        '<button type="button" onclick="setDay(\'' + d + '\')" aria-pressed="' + (d === cur && !searching) + '" class="cat-btn' + (d === cur && !searching ? ' active' : '') + ' font-semibold py-1.5 px-4 rounded-lg text-sm">' +
+        d + ' <span class="text-xs opacity-80">· ' + (DAY_DATES[d] || '') + ' Des</span></button>'
+      ).join('');
+      document.getElementById('dayNote').textContent = searching ? 'Pencarian menampilkan pertandingan di semua hari.' : '';
+
+      const link = (i, win) =>
+        '<span class="match-team"><button class="team-link' + (win ? ' win' : '') + '" onclick="openTeam(' + i + ')">' + hl(teams[i].name) + '</button></span>';
+      if (!matches.length) {
+        body.innerHTML = '<tr><td colspan="6" class="py-8 text-emerald-300">Jadwal belum tersedia.</td></tr>';
+        return;
+      }
+      // nomor urut per hari
+      const count = {};
+      const rows = matches
+        .map((m) => ({ m, n: (count[m.date] = (count[m.date] || 0) + 1) }))
+        .filter(({ m }) => searching || m.date === cur)
+        .filter(({ m }) => m.text ? matchesQuery(m.text) : (matchesQuery(teams[m.a].name) || matchesQuery(teams[m.b].name)));
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="6" class="py-8 text-emerald-300">Tidak ada pertandingan untuk "' + esc(query.trim()) + '" di kategori ' + currentCat + '.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(({ m, n }) => {
+        const sc = m.text ? null : parseScore(m);
+        const winA = sc && sc[0] > sc[1], winB = sc && sc[1] > sc[0];
+        return '<tr><td>' + n + '</td><td>' + m.date + '</td><td>' + m.time + '</td><td>' +
+          (m.text
+            ? hl(m.text)
+            : '<div class="match-cell">' +
+                (m.group ? '<span class="text-emerald-400 text-xs">Grup ' + m.group + '</span>' : '') +
+                link(m.a, winA) + '<span class="text-emerald-300 text-xs">vs</span>' + link(m.b, winB) +
+              '</div>') +
+          '</td><td class="' + (sc ? 'score-cell' : '') + '">' + m.score + '</td><td>' + m.venue + '</td></tr>';
+      }).join('');
+    }
+
+    /* ===== RENDER: KLASEMEN ===== */
+    function renderKlasemen() {
+      const wrap = document.getElementById('klasemenWrap');
+      if (currentCat === 'SD') {
+        wrap.innerHTML = '<p class="text-center text-emerald-300 text-sm py-8">Kategori SD memakai sistem gugur (perempat final, semifinal, final), jadi tidak ada klasemen grup.</p>';
+        return;
+      }
+      const { teams } = DATA[currentCat];
+      const st = calcStats(currentCat);
+      const html = groupsOf(currentCat).map((g) => {
+        const ids = sortedGroup(currentCat, g, st);
+        const shown = ids.map((k, r) => ({ k, r })).filter(({ k }) => matchesQuery(teams[k].name));
+        if (!shown.length) return '';
+        return '<div class="bg-secondary/50 border border-emerald-700 rounded-2xl p-4 md:p-5 backdrop-blur-sm overflow-x-auto">' +
+          '<h3 class="text-accent font-bold mb-3"><i class="fas fa-layer-group mr-2"></i>Grup ' + g + '</h3>' +
+          '<table class="futsal-table w-full min-w-[860px] text-sm"><thead><tr>' +
+          '<th>#</th><th class="left">Tim</th><th>Main</th><th>Menang</th><th>Seri</th><th>Kalah</th><th>Gol Masuk</th><th>Gol Kemasukan</th><th>Selisih Gol</th><th>Poin</th><th>Kuning</th><th>Merah</th></tr></thead><tbody class="text-emerald-100">' +
+          shown.map(({ k, r }) => {
+            const s = st[k], kt = kartuTim(teams[k].name);
+            return '<tr class="' + (r === 0 && s.p > 0 ? 'rank1' : '') + '"><td>' + (r + 1) + '</td>' +
+              '<td class="left"><button class="team-link inline-flex items-center gap-2" onclick="openTeam(' + k + ')">' +
+              '<img class="mini-logo" style="width:24px;height:24px;padding:2px" src="' + logoUrl(teams[k].logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + hl(teams[k].name) + '</button></td>' +
+              '<td>' + s.p + '</td><td>' + s.w + '</td><td>' + s.d + '</td><td>' + s.l + '</td><td>' + s.gf + '</td><td>' + s.ga + '</td><td>' + (s.gf - s.ga) + '</td><td class="pts">' + s.pts + '</td><td>' + kotak(kt.y, 'bg-yellow-400') + '</td><td>' + kotak(kt.r, 'bg-red-500') + '</td></tr>';
+          }).join('') +
+          '</tbody></table></div>';
+      }).join('');
+      wrap.innerHTML = html || '<p class="text-center text-emerald-300 text-sm py-8">Tidak ada tim yang cocok dengan "' + esc(query.trim()) + '" di kategori ' + currentCat + '.</p>';
+    }
+
+    /* ===== RENDER: TIM ===== */
+    function renderTim() {
+      const grid = document.getElementById('timGrid');
+      const st = currentCat !== 'SD' ? calcStats(currentCat) : null;
+      const list = DATA[currentCat].teams.map((t, i) => ({ t, i })).filter(({ t }) => matchesQuery(t.name));
+      if (!list.length) {
+        grid.innerHTML = '<p class="text-emerald-300 text-sm py-8">Tidak ada tim yang cocok dengan "' + esc(query.trim()) + '" di kategori ' + currentCat + '.</p>';
+        return;
+      }
+      grid.innerHTML = list.map(({ t, i }) =>
+        '<button onclick="openTeam(' + i + ')" class="flex flex-col items-center bg-secondary/50 border border-emerald-700 rounded-2xl p-6 text-center card-hover backdrop-blur-sm w-full sm:w-60">' +
+        '<div class="logo-wrap mb-4">' +
+        '<img src="' + logoUrl(t.logo) + '" alt="Logo ' + esc(t.name) + '" loading="lazy" width="96" height="96" onerror="logoErr(this)"></div>' +
+        '<h4 class="font-bold text-accent flex items-center justify-center min-h-[2.75rem] leading-snug">' + hl(t.name) + '</h4>' +
+        (st ? '<p class="text-xs text-emerald-200 mt-2">Grup ' + groupOf(currentCat, i) + ' · <span class="text-accent font-bold">' + st[i].pts + ' poin</span> · ' + st[i].p + ' main</p>' : '') +
+        '<p class="text-emerald-400 text-xs mt-auto pt-3"><i class="fas fa-calendar-days mr-1"></i>Lihat detail</p></button>'
+      ).join('');
+    }
+
+    /* ===== RENDER: TOP SKOR ===== */
+    function renderTop() {
+      const body = document.getElementById('topBody');
+      const { teams } = DATA[currentCat];
+      const rows = [];
+      teams.forEach((t, i) => scorersOf(currentCat, i).p.forEach(([n, c]) => rows.push({ n, t: t.name, c })));
+      rows.sort((x, y) => y.c - x.c || x.n.localeCompare(y.n));
+      const shown = rows.map((r, k) => ({ r, k })).filter(({ r }) => matchesQuery(r.n) || matchesQuery(r.t));
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="4" class="py-8 text-emerald-300">Belum ada gol tercatat di kategori ' + currentCat + '.</td></tr>';
+        return;
+      }
+      if (!shown.length) {
+        body.innerHTML = '<tr><td colspan="4" class="py-8 text-emerald-300">Tidak ada pemain atau tim yang cocok.</td></tr>';
+        return;
+      }
+      body.innerHTML = shown.map(({ r, k }) =>
+        '<tr><td>' + (k + 1) + '</td><td class="left">' + hl(r.n) + '</td><td class="left text-emerald-300">' + hl(r.t) + '</td><td class="pts">' + r.c + '</td></tr>'
+      ).join('');
+    }
+
+    /* ===== KARTU ===== */
+    const badgeK = (n, warna) => n > 0 ? '<span class="inline-flex items-center gap-1 mr-2"><span class="inline-block w-3 h-4 rounded-sm ' + warna + '"></span><b>' + n + '</b></span>' : '';
+
+    function renderKartu() {
+      const body = document.getElementById('kartuBody');
+      const rows = [];
+      DATA[currentCat].teams.forEach((t) => (KARTU[t.name] || []).forEach(([n, y, r]) => rows.push({ n, t: t.name, y, r })));
+      rows.sort((a, b) => b.r - a.r || b.y - a.y || a.n.localeCompare(b.n));
+      const ty = rows.reduce((a, x) => a + x.y, 0), tr = rows.reduce((a, x) => a + x.r, 0);
+      document.getElementById('kartuRingkas').innerHTML = 'Kategori ' + currentCat + ': <span class="text-yellow-300 font-bold">' + ty + ' kartu kuning</span> · <span class="text-red-400 font-bold">' + tr + ' kartu merah</span>';
+      const shown = rows.filter((x) => matchesQuery(x.n) || matchesQuery(x.t));
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="4" class="py-8 text-emerald-300">Belum ada kartu tercatat di kategori ' + currentCat + '.</td></tr>';
+        return;
+      }
+      if (!shown.length) {
+        body.innerHTML = '<tr><td colspan="4" class="py-8 text-emerald-300">Tidak ada pemain atau tim yang cocok.</td></tr>';
+        return;
+      }
+      body.innerHTML = shown.map((x) =>
+        '<tr><td class="left">' + hl(x.n) + '</td><td class="left text-emerald-300">' + hl(x.t) + '</td>' +
+        '<td>' + (x.y ? '<span class="inline-block w-3 h-4 rounded-sm bg-yellow-400 align-middle mr-1"></span><b>' + x.y + '</b>' : '-') + '</td>' +
+        '<td>' + (x.r ? '<span class="inline-block w-3 h-4 rounded-sm bg-red-500 align-middle mr-1"></span><b>' + x.r + '</b>' : '-') + '</td></tr>'
+      ).join('');
+    }
+
+    function kartuHtml(i) {
+      const list = KARTU[DATA[currentCat].teams[i].name] || [];
+      const judul = '<h4 class="text-accent text-sm font-semibold pt-1"><i class="fas fa-square text-yellow-400 mr-1"></i>Kartu</h4>';
+      if (!list.length) return judul + '<p class="text-emerald-300 text-sm">Belum ada kartu kuning atau merah.</p>';
+      return judul + '<div class="bg-secondary/50 border border-emerald-700 rounded-xl divide-y divide-emerald-800">' +
+        list.map(([n, y, r]) => '<div class="flex justify-between items-center px-4 py-2 text-sm"><span>' + esc(n) + '</span><span>' + badgeK(y, 'bg-yellow-400') + badgeK(r, 'bg-red-500') + '</span></div>').join('') +
+        '</div>';
+    }
+
+    /* ===== MODAL TIM ===== */
+    function statsHtml(i) {
+      const { teams } = DATA[currentCat];
+      const st = calcStats(currentCat), me = st[i], g = groupOf(currentCat, i), kt = kartuTim(teams[i].name);
+      const cell = (label, val) => '<div class="bg-secondary/50 border border-emerald-700 rounded-lg py-2 text-center"><div class="text-white font-bold">' + val + '</div><div class="text-emerald-300 text-[11px] uppercase tracking-wide">' + label + '</div></div>';
+      let h = '<div class="bg-secondary/50 border border-accent/60 rounded-xl p-4 text-center">' +
+        '<div class="text-emerald-300 text-xs uppercase tracking-wider">Poin' + (g ? ' · Grup ' + g : '') + '</div>' +
+        '<div class="text-5xl font-bold text-accent leading-tight">' + me.pts + '</div></div>' +
+        '<div class="grid grid-cols-3 gap-2">' +
+        cell('Main', me.p) + cell('Menang', me.w) + cell('Seri', me.d) + cell('Kalah', me.l) + cell('Gol Masuk', me.gf) + cell('Gol Kemasukan', me.ga) + cell('Selisih Gol', me.gf - me.ga) + cell('Kartu Kuning', kt.y) + cell('Kartu Merah', kt.r) + '</div>';
+      if (g) {
+        const ids = sortedGroup(currentCat, g, st);
+        h += '<div class="bg-secondary/50 border border-emerald-700 rounded-xl overflow-hidden"><div class="px-4 py-2 text-xs text-accent font-semibold uppercase tracking-wider border-b border-emerald-700">Klasemen Grup ' + g + '</div>' +
+          '<table class="w-full text-xs"><thead class="text-emerald-300"><tr><th class="py-1.5 pl-3">#</th><th class="text-left">Tim</th><th>Main</th><th>Selisih Gol</th><th>Poin</th><th>Kuning</th><th class="pr-3">Merah</th></tr></thead><tbody>' +
+          ids.map((k, r) => '<tr class="' + (k === i ? 'bg-accent/20 font-bold text-white' : 'text-emerald-100') + '"><td class="text-center py-1.5 pl-3">' + (r + 1) + '</td><td class="text-left"><span class="inline-flex items-center gap-2"><img class="mini-logo" style="width:22px;height:22px;padding:2px" src="' + logoUrl(teams[k].logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + esc(teams[k].name) + '</span></td><td class="text-center">' + st[k].p + '</td><td class="text-center">' + (st[k].gf - st[k].ga) + '</td><td class="text-center">' + st[k].pts + '</td><td class="text-center">' + kartuTim(teams[k].name).y + '</td><td class="text-center pr-3">' + kartuTim(teams[k].name).r + '</td></tr>').join('') +
+          '</tbody></table></div>';
+      }
+      return h + '<p class="text-emerald-400 text-[11px]">Poin dihitung otomatis dari skor: menang 3, seri 1, kalah 0.</p>';
+    }
+
+    function matchCard(m, i) {
+      const { teams } = DATA[currentCat];
+      const opp = teams[m.a === i ? m.b : m.a];
+      const r = resultOf(m, i);
+      const mine = m.a === i ? m.ga : m.gb;
+      const og = m.a === i ? m.oga : m.ogb;
+      const label = { M: 'Menang +3', S: 'Seri +1', K: 'Kalah +0' };
+      let scorers = '';
+      if (r && ((mine && mine.length) || og)) {
+        scorers = '<div class="text-xs text-emerald-200 mt-2"><i class="fas fa-futbol text-accent mr-1"></i>' +
+          ((mine || []).map(([n, c]) => esc(n) + (c > 1 ? ' (' + c + ')' : '')).join(', ')) +
+          (og ? ((mine && mine.length) ? ' · ' : '') + 'gol bunuh diri lawan (' + og + ')' : '') + '</div>';
+      }
+      return '<div class="bg-secondary/50 border border-emerald-700 rounded-xl p-4">' +
+        '<div class="flex justify-between items-center gap-3"><span class="font-semibold flex items-center gap-2">vs ' +
+        '<img class="mini-logo" src="' + logoUrl(opp.logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + esc(opp.name) + '</span>' +
+        (r ? '<span class="text-accent font-bold text-sm whitespace-nowrap">' + r.me + ' - ' + r.op + '</span>' : '<span class="text-accent font-bold text-sm">-</span>') + '</div>' +
+        '<div class="text-emerald-300 text-xs mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">' +
+        '<span><i class="fas fa-calendar mr-1"></i>' + m.date + '</span>' +
+        '<span><i class="fas fa-clock mr-1"></i>' + m.time + '</span>' +
+        '<span><i class="fas fa-location-dot mr-1"></i>' + m.venue + '</span>' +
+        (r ? '<span class="res res-' + r.k + '">' + label[r.k] + '</span>' : '') + '</div>' + scorers + '</div>';
+    }
+
+    let lastFocus = null;
+    function openTeam(i) {
+      const { teams, matches } = DATA[currentCat];
+      const mine = matches.filter((m) => m.a === i || m.b === i);
+      document.getElementById('modalTitle').textContent = teams[i].name;
+      document.getElementById('modalSub').textContent = 'Kategori ' + currentCat;
+      const ml = document.getElementById('modalLogo');
+      delete ml.dataset.fb;
+      ml.style.display = '';
+      ml.src = logoUrl(teams[i].logo);
+      ml.alt = 'Logo ' + teams[i].name;
+      const matchesHtml = mine.length ? mine.map((m) => matchCard(m, i)).join('') : '<p class="text-emerald-300 text-sm">Belum ada jadwal untuk tim ini.</p>';
+      document.getElementById('modalBody').innerHTML =
+        (currentCat !== 'SD' ? statsHtml(i) : '') +
+        golHtml(i) +
+        kartuHtml(i) +
+        '<h4 class="text-accent text-sm font-semibold pt-1">Jadwal &amp; Hasil Pertandingan</h4>' +
+        matchesHtml;
+      lastFocus = document.activeElement;
+      document.getElementById('teamModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeTeam() {
+      document.getElementById('teamModal').classList.remove('open');
+      document.body.style.overflow = '';
+      if (lastFocus) lastFocus.focus();
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTeam(); });
+
+    setCategory('SD');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+    }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+    document.querySelectorAll('.scroll-reveal').forEach((el) => observer.observe(el));
+
+    window.addEventListener('scroll', () => {
+      const navbar = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('shadow-lg');
+        navbar.classList.replace('bg-primary/95', 'bg-primary');
+      } else {
+        navbar.classList.remove('shadow-lg');
+        navbar.classList.replace('bg-primary', 'bg-primary/95');
+      }
+    });
+
+    // Daun jatuh
+    const canvas = document.getElementById('leafCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, leaves = [];
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    class Leaf {
+      constructor() { this.init(); }
+      init() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * -height;
+        this.size = Math.random() * 15 + 10;
+        this.speedY = Math.random() * 1 + 0.5;
+        this.speedX = Math.random() * 1 - 0.5;
+        this.rotation = Math.random() * 360;
+        this.rotationSpeed = Math.random() * 2 - 1;
+        this.opacity = Math.random() * 0.5 + 0.2;
+        const colors = ['#065f46', '#047857', '#f59e0b', '#d97706'];
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+      }
+      update() {
+        this.y += this.speedY;
+        this.x += Math.sin(this.y * 0.01) + this.speedX;
+        this.rotation += this.rotationSpeed;
+        if (this.y > height) this.init();
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation * Math.PI / 180);
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, this.size / 2, this.size, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    for (let i = 0; i < 50; i++) leaves.push(new Leaf());
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      leaves.forEach(leaf => { leaf.update(); leaf.draw(); });
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
 </body>
+
 </html>
