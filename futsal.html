@@ -251,14 +251,14 @@
       <!-- Panel: Top Skor -->
       <div id="panel-top" class="futsal-panel scroll-reveal">
         <div class="bg-secondary/50 border border-emerald-700 rounded-2xl p-4 md:p-6 backdrop-blur-sm overflow-x-auto">
-          <table class="futsal-table w-full min-w-[420px] text-sm">
+          <table class="futsal-table w-full min-w-[460px] text-sm">
             <thead>
-              <tr><th>#</th><th class="left">Pemain</th><th class="left">Tim</th><th>Gol</th></tr>
+              <tr><th>#</th><th class="left">Pemain</th><th>No</th><th class="left">Tim</th><th>Gol</th></tr>
             </thead>
             <tbody id="topBody" class="text-emerald-100"></tbody>
           </table>
         </div>
-        <p class="text-center text-emerald-400 text-[11px] mt-3">Gol bunuh diri dan gol WO tidak dihitung sebagai gol pemain. Nama pencetak gol hari Minggu belum tercatat.</p>
+        <p class="text-center text-emerald-400 text-[11px] mt-3">Gol bunuh diri dan gol WO tidak dihitung sebagai gol pemain.</p>
       </div>
 
       <!-- Panel: Kartu -->
@@ -488,7 +488,7 @@
           {"a": 8, "b": 9, "group": "C", "date": "Sabtu", "time": "13.00 - 13.20", "score": "1 - 0", "venue": "Outdoor", "ga": [["Andi", 1]]},
           {"a": 0, "b": 2, "group": "A", "date": "Sabtu", "time": "13.30 - 13.50", "score": "7 - 0", "venue": "Outdoor", "ga": [["Putra", 3], ["Yordan", 2], ["Ateng", 1], ["Lutfi", 1]]},
           {"a": 10, "b": 11, "group": "C", "date": "Sabtu", "time": "14.00 - 14.20", "score": "1 - 4", "venue": "Outdoor", "ga": [["Futsal Lima", 1]], "gb": [["Fahri", 1], ["Fatah", 1], ["Linggar", 2]]},
-          {"a": 20, "b": 21, "group": "F", "date": "Sabtu", "time": "14.30 - 14.50", "score": "4 - 0", "venue": "Outdoor", "ga": [["Yazid", 3], ["Dika", 1]]},
+          {"a": 20, "b": 21, "group": "F", "date": "Sabtu", "time": "14.30 - 14.50", "score": "4 - 0", "venue": "Outdoor", "ga": [["yazid(C)", 3], ["Dika", 1]]},
           {"a": 22, "b": 24, "group": "F", "date": "Sabtu", "time": "15.30 - 15.50", "score": "4 - 2", "venue": "Outdoor", "ga": [["Khalil", 3], ["Arren", 1]], "gb": [["Arjuna", 1], ["Jibril", 1]]},
           {"a": 12, "b": 14, "group": "D", "date": "Sabtu", "time": "16.00 - 16.20", "score": "3 - 2", "venue": "Outdoor", "ga": [["Aimar", 1], ["Dimas", 1], ["Viindra", 1]], "gb": [["Ferdinand", 2]]},
           {"text": "Eval Futsal Harian, Persiapan Day 2", "date": "Sabtu", "time": "16.30 - 16.50", "score": "-", "venue": "Indoor & Outdoor"},
@@ -503,7 +503,7 @@
           {"a": 5, "b": 7, "group": "B", "date": "Minggu", "time": "13.00 - 13.20", "score": "1 - 1", "venue": "Outdoor"},
           {"a": 0, "b": 3, "group": "A", "date": "Minggu", "time": "13.30 - 13.50", "score": "6 - 1", "venue": "Outdoor"},
           {"a": 18, "b": 19, "group": "E", "date": "Minggu", "time": "14.00 - 14.20", "score": "2 - 3", "venue": "Outdoor"},
-          {"a": 20, "b": 22, "group": "F", "date": "Minggu", "time": "14.30 - 14.50", "score": "2 - 5", "venue": "Outdoor", "ga": [["yazid(C)", 1], ["dika", 1]], "gb": [["Khalil", 2], ["YAZID", 2]], "ogb": 1},
+          {"a": 20, "b": 22, "group": "F", "date": "Minggu", "time": "14.30 - 14.50", "score": "2 - 5", "venue": "Outdoor", "ga": [["yazid(C)", 1], ["dika", 1]], "gb": [["Khalil", 2], ["YAZID", 2], ["Arren", 1]]},
           {"a": 4, "b": 6, "group": "B", "date": "Minggu", "time": "15.30 - 15.50", "score": "3 - 1", "venue": "Outdoor"},
           {"a": 23, "b": 24, "group": "F", "date": "Minggu", "time": "16.00 - 16.20", "score": "4 - 3", "venue": "Outdoor"},
           {"text": "Eval Futsal Harian, Persiapan Day 3", "date": "Minggu", "time": "16.30 - 16.50", "score": "-", "venue": "Indoor & Outdoor"},
@@ -525,6 +525,53 @@
           {"text": "Persiapan Day 5", "date": "Selasa", "time": "16.00 - 16.20", "score": "-", "venue": "Indoor & Outdoor"}
         ]
       }
+    };
+
+    /* Total gol per pemain dari database (tabel pemain): [nama, gol, nomor punggung]. Perbarui di sini kalau ada data baru. */
+    const GOL = {
+      "MA AL AMANAH": [["linggar",2,77],["fahri",1,23],["fatah",1,12]],
+      "MA AL-HAMIDIYAH B": [["M.Daffa Raziq Yudhana",3,10],["Afrizal Zaidan",1,7],["Aryanata Kusuma",1,5],["Atha Sunu Seto",1,11]],
+      "MA AR-RIDHA": [["Naqieb",2,21]],
+      "MA HIDAYATULLAH": [["EL",3,11],["FUADD",3,10],["AL",1,5]],
+      "MA ISLAMIYAH": [["ferdinand",2,11],["fawaz",1,10],["kemal",1,8]],
+      "MAN 24 JAKARTA B": [["yazid(C)",4,10],["dika",2,77]],
+      "MTS AL-HAMIDIYAH": [["RIZA",2,3],["ALWAI",1,17]],
+      "MTS AL-KHAIRIYAH": [["Alamsyah",4,12],["byy",3,39]],
+      "PESANTREN CENDIKIA AMANAH": [["Haped",1,6]],
+      "PONPES NIDZOMUL KARIM": [["Rasya",2,22],["Yasin. A",2,23]],
+      "SMA AL-WILDAN 8 ISLAMIC": [["Khalil",7,7],["Arren",3,14],["YAZID",2,3]],
+      "SMA BINTARA": [["Untaran",3,11],["Arjuna",2,5],["Jibril",2,6],["Athalla",1,10]],
+      "SMAIT AL-HARAKI": [["Haikal",1,18]],
+      "SMAIT MADINATUL QURAN": [["rehan",2,5],["azam",1,10],["faisal",1,12]],
+      "SMAN 5 DEPOK": [["Futsal lima",2,15],["Futsal Lima",1,17]],
+      "SMAN 6 DEPOK A": [["Cordan",3,2],["Mozez",3,8],["Fachri",1,11],["Fadillah",1,3],["Iqbal",1,6]],
+      "SMAN 6 DEPOK B": [["Andi",1,2]],
+      "SMK 62 JAKARTA": [["Rezky Keisha Alvaro",3,23]],
+      "SMK CITRA NEGARA": [["Georgie",2,18],["hilmi",2,13],["Ryhan",2,5]],
+      "SMK PRISMA A": [["ilal",1,24]],
+      "SMK PRISMA B": [["yordan",4,16],["putra",3,27],["ateng",2,9],["farid",2,22],["lutfi",2,9],["arlan",1,46]],
+      "SMK SETIA NEGARA A": [["aboy",1,8]],
+      "SMK SETIA NEGARA B": [["aimar",1,77],["dimas",1,26]],
+      "SMK WISATA INDO": [["cardiova",3,11],["all",1,33]],
+      "SMK YADIKA 12": [["dicky",4,23]],
+      "SMP AL-YUSUFIYAH": [["usama",2,15],["Azril",1,24]],
+      "SMP BINA DIDAKTIKA": [["hifzi",3,25],["akbar",1,10],["jonathan",1,22]],
+      "SMP PRISMA": [["Lutfi",2,21],["Deva",1,25]],
+      "SMP TUGU IBU 1": [["Wardhana",5,9],["Fitra",1,12]],
+      "SMPI AL-ISTIQOMAH": [["Haikal.s",3,15],["Alfatih",2,23],["Zainuri",2,29]],
+      "SMPIF AL-FIKRI DEPOK": [["Arsya Audi Marwan",1,21]],
+      "SMPIT AL-HAMIDIYAH A": [["Akram",2,12],["Sembiring",2,7]],
+      "SMPIT AL-HAMIDIYAH B": [["Deandra",1,11]],
+      "SMPN 1 DEPOK B": [["Danish septianto",1,9],["Kanza aquila almer",1,10]],
+      "SMPN 21 DEPOK A": [["Nugroho Ramadhan",2,15],["Alionel",1,10],["Haykal",1,9]],
+      "SMPN 21 DEPOK B": [["Farhan",2,21]],
+      "SMPN 242 JAKARTA A": [["Adly",2,6],["Riznawi",2,35]],
+      "SMPN 242 JAKARTA B": [["raditiya",2,36]],
+      "SMPN 258 JAKARTA": [["NADHIF UKAIL",5,12],["FAHRI",4,8],["FAIZ",1,52]],
+      "SMPN 30 DEPOK A": [["Raihan",4,7],["Aufaar",1,5],["Dmitri",1,6]],
+      "SMPN 30 DEPOK B": [["Gilbran",1,13]],
+      "SMPN 5 DEPOK A": [["Bubuh",3,5],["Jibril",2,2],["rahman",2,10],["Aidan",1,9],["Alwan",1,7],["Gilang",1,13]],
+      "SMPN 5 DEPOK B": [["arya",2,16],["fahmi",2,4],["bilal",1,11]]
     };
 
     /* Kartu kuning / merah per tim: [["Nomor. Nama pemain", kuning, merah], ...] — tambah di sini kalau ada kartu baru */
@@ -695,27 +742,43 @@
     function scorersOf(cat, i) {
       const map = {};
       let og = 0;
+      // nama yang beda huruf besar/kecil dianggap pemain yang sama (khusus data skor pertandingan)
+      const tambah = (n, c) => {
+        const k = Object.keys(map).find((x) => x.toLowerCase() === n.toLowerCase()) || n;
+        map[k] = (map[k] || 0) + c;
+      };
       DATA[cat].matches.forEach((m) => {
         if (m.a == null) return;
-        if (m.a === i) { (m.ga || []).forEach(([n, c]) => { map[n] = (map[n] || 0) + c; }); og += m.oga || 0; }
-        if (m.b === i) { (m.gb || []).forEach(([n, c]) => { map[n] = (map[n] || 0) + c; }); og += m.ogb || 0; }
+        if (m.a === i) { (m.ga || []).forEach(([n, c]) => { tambah(n, c); }); og += m.oga || 0; }
+        if (m.b === i) { (m.gb || []).forEach(([n, c]) => { tambah(n, c); }); og += m.ogb || 0; }
       });
-      const p = Object.entries(map).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+      // gabungkan dengan data database: nama yang sama diambil angka terbesar,
+      // tiap pemain database tetap baris sendiri (pemain beda nomor tidak ikut tergabung)
+      const kunci = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const dipakai = new Set();
+      const p = [];
+      (GOL[DATA[cat].teams[i].name] || []).forEach(([nama, c, no]) => {
+        const lama = Object.keys(map).find((k) => !dipakai.has(k) && kunci(k) === kunci(nama));
+        if (lama) dipakai.add(lama);
+        p.push([nama, Math.max(c, lama ? map[lama] : 0), no]);
+      });
+      Object.keys(map).forEach((k) => { if (!dipakai.has(k)) p.push([k, map[k]]); });
+      p.sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
       return { p, og };
     }
 
     /* gol dari WO, dan gol yang nama pencetaknya belum tercatat */
     function golLain(cat, i) {
       const name = DATA[cat].teams[i].name;
-      let wo = 0, anon = 0;
+      let wo = 0, main = 0;
       DATA[cat].matches.forEach((m) => {
         if (m.a !== i && m.b !== i) return;
         const r = resultOf(m, i);
         if (!r) return;
         if (m.wo) { if (m.wo !== name) wo += r.me; return; }
-        const mine = (m.a === i ? m.ga : m.gb) || [], og = (m.a === i ? m.oga : m.ogb) || 0;
-        anon += Math.max(0, r.me - og - mine.reduce((a, x) => a + x[1], 0));
+        main += r.me - ((m.a === i ? m.oga : m.ogb) || 0);
       });
+      const anon = Math.max(0, main - scorersOf(cat, i).p.reduce((a, x) => a + x[1], 0));
       return { wo, anon };
     }
 
@@ -726,7 +789,7 @@
       const baris = (label, n) => n ? '<div class="flex justify-between px-4 py-2 text-sm text-emerald-300"><span>' + label + '</span><span class="font-bold">' + n + ' gol</span></div>' : '';
       if (!g.p.length && !g.og && !x.wo && !x.anon) return judul + '<p class="text-emerald-300 text-sm">Belum ada gol tercatat.</p>';
       return judul + '<div class="bg-secondary/50 border border-emerald-700 rounded-xl divide-y divide-emerald-800">' +
-        g.p.map(([n, c]) => '<div class="flex justify-between px-4 py-2 text-sm"><span>' + esc(n) + '</span><span class="text-accent font-bold">' + c + ' gol</span></div>').join('') +
+        g.p.map(([n, c, no]) => '<div class="flex justify-between px-4 py-2 text-sm"><span>' + (no != null ? no + '. ' : '') + esc(n) + '</span><span class="text-accent font-bold">' + c + ' gol</span></div>').join('') +
         (g.og ? '<div class="flex justify-between px-4 py-2 text-sm text-emerald-300"><span>Gol bunuh diri lawan</span><span class="font-bold">' + g.og + ' gol</span></div>' : '') +
         baris('Nama pencetak belum tercatat', x.anon) + baris('Gol dari WO', x.wo) +
         '</div>';
@@ -843,19 +906,19 @@
       const body = document.getElementById('topBody');
       const { teams } = DATA[currentCat];
       const rows = [];
-      teams.forEach((t, i) => scorersOf(currentCat, i).p.forEach(([n, c]) => rows.push({ n, t: t.name, c })));
+      teams.forEach((t, i) => scorersOf(currentCat, i).p.forEach(([n, c, no]) => rows.push({ n, t: t.name, c, no })));
       rows.sort((x, y) => y.c - x.c || x.n.localeCompare(y.n));
       const shown = rows.map((r, k) => ({ r, k })).filter(({ r }) => matchesQuery(r.n) || matchesQuery(r.t));
       if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="4" class="py-8 text-emerald-300">Belum ada gol tercatat di kategori ' + currentCat + '.</td></tr>';
+        body.innerHTML = '<tr><td colspan="5" class="py-8 text-emerald-300">Belum ada gol tercatat di kategori ' + currentCat + '.</td></tr>';
         return;
       }
       if (!shown.length) {
-        body.innerHTML = '<tr><td colspan="4" class="py-8 text-emerald-300">Tidak ada pemain atau tim yang cocok.</td></tr>';
+        body.innerHTML = '<tr><td colspan="5" class="py-8 text-emerald-300">Tidak ada pemain atau tim yang cocok.</td></tr>';
         return;
       }
       body.innerHTML = shown.map(({ r, k }) =>
-        '<tr><td>' + (k + 1) + '</td><td class="left">' + hl(r.n) + '</td><td class="left text-emerald-300">' + hl(r.t) + '</td><td class="pts">' + r.c + '</td></tr>'
+        '<tr><td>' + (k + 1) + '</td><td class="left">' + hl(r.n) + '</td><td class="text-emerald-300">' + (r.no != null ? r.no : '-') + '</td><td class="left text-emerald-300">' + hl(r.t) + '</td><td class="pts">' + r.c + '</td></tr>'
       ).join('');
     }
 
