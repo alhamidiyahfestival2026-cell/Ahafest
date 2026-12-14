@@ -171,6 +171,7 @@
         <p class="text-emerald-300 text-xs max-w-2xl mx-auto mt-2">
           Venue: <span class="text-accent font-semibold">Indoor</span> (lapangan indoor) · <span class="text-accent font-semibold">Outdoor</span> (lapangan outdoor)
         </p>
+        <p id="syncInfo" class="text-emerald-400 text-xs max-w-2xl mx-auto mt-2" aria-live="polite"></p>
       </div>
 
       <!-- Tabs -->
@@ -1032,7 +1033,93 @@
     }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTeam(); });
 
+    /* ===== SAMBUNG KE DATABASE (Supabase, lewat API di project admin) =====
+       Skor, pencetak gol, WO, gol bunuh diri, top skor, dan kartu diambil langsung dari database,
+       jadi cukup input di halaman admin. Data di atas (DATA, GOL, KARTU) jadi data cadangan
+       kalau database tidak terjangkau, dan jadwal tetap dari DATA. */
+    const API_FUTSAL = 'https://startup-pemain.vercel.app/api/futsal';
+
+    // nama di database (jadwal.js) yang beda penulisannya dengan nama di halaman ini
+    const ALIAS_TIM = {
+      ppcendikiaamanah: 'pesantrencendikiaamanah',
+      ppnidzomulkarim: 'ponpesnidzomulkarim',
+      sdkukusana: 'sdnkukusana',
+      sdkukusanb: 'sdnkukusanb',
+      mipkpa: 'mipkpjisa',
+      sdn01ciganjur: 'sdn1ciganjur',
+      sdntanahbaru: 'sdntanahbaru2',
+      sdnlentengagung: 'sdnlentengagung03',
+      sdprestasiglobal: 'sdprestasiglobaldepok'
+    };
+    const kn = (s) => { const k = compact(s); return ALIAS_TIM[k] || k; };
+
+    function terapkanDatabase(d) {
+      const tidakCocok = [];
+
+      Object.keys(DATA).forEach((cat) => {
+        const { teams, matches } = DATA[cat];
+        const idx = {};
+        teams.forEach((t, i) => { idx[kn(t.name)] = i; });
+
+        d.hasil.forEach((h) => {
+          const ia = idx[kn(h.a)], ib = idx[kn(h.b)];
+          if (ia === undefined || ib === undefined) return;
+          const cand = matches.filter((m) => m.a != null && ((m.a === ia && m.b === ib) || (m.a === ib && m.b === ia)));
+          const m = cand.length > 1 ? (cand.find((x) => x.time.slice(0, 5) === h.jam) || cand[0]) : cand[0];
+          if (!m) { tidakCocok.push(h.laga); return; }
+
+          const lurus = m.a === ia;
+          m.score = (lurus ? h.sa : h.sb) + ' - ' + (lurus ? h.sb : h.sa);
+          ['ga', 'gb', 'oga', 'ogb', 'wo'].forEach((k) => { delete m[k]; });
+          const ga = lurus ? h.ga : h.gb, gb = lurus ? h.gb : h.ga;
+          const oga = lurus ? h.oga : h.ogb, ogb = lurus ? h.ogb : h.oga;
+          if (ga.length) m.ga = ga;
+          if (gb.length) m.gb = gb;
+          if (oga) m.oga = oga;
+          if (ogb) m.ogb = ogb;
+          if (h.wo) { const iw = idx[kn(h.wo)]; if (iw !== undefined) m.wo = teams[iw].name; }
+        });
+      });
+
+      // top skor & kartu: tim yang sudah terdaftar di database memakai data database
+      const perTim = {};
+      d.pemain.forEach((p) => { (perTim[kn(p.tim)] = perTim[kn(p.tim)] || []).push(p); });
+      Object.keys(DATA).forEach((cat) => DATA[cat].teams.forEach((t) => {
+        const ps = perTim[kn(t.name)];
+        if (!ps) return;
+        const gol = ps.filter((p) => p.gol > 0)
+          .sort((x, y) => y.gol - x.gol || x.nama.localeCompare(y.nama))
+          .map((p) => [p.nama, p.gol, p.nomor]);
+        const kartu = ps.filter((p) => p.kuning > 0 || p.merah > 0)
+          .map((p) => [p.nomor + '. ' + p.nama, Math.max(0, p.kuning), Math.max(0, p.merah)]);
+        if (gol.length) GOL[t.name] = gol; else delete GOL[t.name];
+        if (kartu.length) KARTU[t.name] = kartu; else delete KARTU[t.name];
+      }));
+
+      if (tidakCocok.length) console.warn('Laga di database yang tidak ketemu di jadwal halaman:', tidakCocok);
+    }
+
+    let dbPernahBerhasil = false;
+    async function muatDatabase() {
+      const info = document.getElementById('syncInfo');
+      try {
+        const r = await fetch(API_FUTSAL, { cache: 'no-store' });
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error || 'respons tidak valid');
+        terapkanDatabase(d);
+        renderAll();
+        dbPernahBerhasil = true;
+        info.textContent = 'Data langsung dari database · diperbarui ' +
+          new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        console.warn('Database futsal tidak terjangkau:', e);
+        if (!dbPernahBerhasil) info.textContent = 'Memakai data cadangan (database sedang tidak terjangkau).';
+      }
+    }
+
     setCategory('SD');
+    muatDatabase();
+    setInterval(() => { if (!document.hidden) muatDatabase(); }, 60000);
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
