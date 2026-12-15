@@ -239,7 +239,7 @@
             Aturan poin: <span class="text-accent font-bold">Menang = 3</span> · <span class="text-accent font-bold">Seri = 1</span> · <span class="text-accent font-bold">Kalah = 0</span>
           </p>
           <p class="text-emerald-300 text-xs mt-1">Urutan klasemen: poin, lalu selisih gol, lalu jumlah gol masuk. Dihitung otomatis dari skor pertandingan.</p>
-          <p class="text-emerald-300 text-xs mt-1">Lolos 8 Besar: juara tiap grup (6 tim) + 2 runner up terbaik (selisih gol, lalu kartu kuning paling sedikit, lalu kartu merah paling sedikit).</p>
+          <p class="text-emerald-300 text-xs mt-1">Lolos 8 Besar: juara tiap grup (6 tim) + 2 runner up terbaik (poin terbanyak, lalu selisih gol).</p>
         </div>
         <div id="klasemenWrap" class="space-y-5"></div>
       </div>
@@ -782,13 +782,34 @@
       const ms = DATA[cat].matches.filter((x) => x.group === g);
       return ms.length > 0 && ms.every((x) => parseScore(x));
     }
-    // runner up terbaik: selisih gol terbanyak, lalu kartu kuning paling sedikit, lalu kartu merah paling sedikit
-    // (kalau masih sama: poin, gol masuk, nama)
+    // runner up terbaik: poin terbanyak, lalu selisih gol terbanyak
+    // (kalau masih sama: gol masuk, kartu kuning paling sedikit, kartu merah paling sedikit, nama)
+    // Statistik runner up untuk perbandingan antar grup. Grup 5 tim (main 4 kali) dibuat setara dengan grup 4 tim (main 3 kali):
+    // hasil lawan tim peringkat terakhir di grupnya tidak dihitung.
+    function statRunnerUp(cat, st, k) {
+      const g = groupOf(cat, k), ids = sortedGroup(cat, g, st);
+      const dasar = { p: st[k].p, pts: st[k].pts, gf: st[k].gf, ga: st[k].ga, dibuang: null };
+      if (ids.length <= 4) return dasar;
+      const bawah = ids[ids.length - 1];
+      if (bawah === k) return dasar;
+      DATA[cat].matches.forEach((m) => {
+        if (m.src || m.a == null || m.group !== g || !((m.a === k && m.b === bawah) || (m.b === k && m.a === bawah))) return;
+        const sc = parseScore(m);
+        if (!sc) return;
+        const x = m.a === k ? sc[0] : sc[1], y = m.a === k ? sc[1] : sc[0];
+        dasar.p--; dasar.gf -= x; dasar.ga -= y;
+        dasar.pts -= x > y ? 3 : x === y ? 1 : 0;
+        dasar.dibuang = bawah;
+      });
+      return dasar;
+    }
     function bandingRunnerUp(cat, st, x, y) {
       const t = DATA[cat].teams, kx = kartuTim(t[x].name), ky = kartuTim(t[y].name);
-      return (st[y].gf - st[y].ga) - (st[x].gf - st[x].ga) ||
+      const sx = statRunnerUp(cat, st, x), sy = statRunnerUp(cat, st, y);
+      return sy.pts - sx.pts ||
+        (sy.gf - sy.ga) - (sx.gf - sx.ga) ||
+        sy.gf - sx.gf ||
         kx.y - ky.y || kx.r - ky.r ||
-        st[y].pts - st[x].pts || st[y].gf - st[x].gf ||
         t[x].name.localeCompare(t[y].name);
     }
     // daftar runner up terurut; null kalau masih ada grup yang belum selesai
@@ -885,15 +906,15 @@
       if (!baris.length) return '';
       return '<div class="bg-secondary/50 border border-accent/40 rounded-2xl p-4 md:p-5 backdrop-blur-sm overflow-x-auto">' +
         '<h3 class="text-accent font-bold mb-1"><i class="fas fa-ranking-star mr-2"></i>Peringkat Runner Up Terbaik</h3>' +
-        '<p class="text-emerald-300 text-xs mb-3">Peringkat 2 dari tiap grup. 2 terbaik lolos ke 8 Besar, diurutkan dari selisih gol terbanyak, lalu kartu kuning paling sedikit, lalu kartu merah paling sedikit.' +
+        '<p class="text-emerald-300 text-xs mb-3">Peringkat 2 dari tiap grup. 2 terbaik lolos ke 8 Besar, diurutkan dari poin terbanyak, lalu selisih gol terbanyak. Untuk grup 5 tim (Grup F), hasil lawan tim peringkat terakhir tidak dihitung (tanda *) supaya setara dengan grup lain yang main 3 kali.' +
         (semua ? '' : ' <span class="italic">Masih sementara karena belum semua grup selesai.</span>') + '</p>' +
-        '<table class="futsal-table w-full min-w-[560px] text-sm"><thead><tr><th>#</th><th class="left">Tim</th><th>Grup</th><th>Main</th><th>Selisih Gol</th><th>Kuning</th><th>Merah</th><th>Status</th></tr></thead><tbody class="text-emerald-100">' +
+        '<table class="futsal-table w-full min-w-[560px] text-sm"><thead><tr><th>#</th><th class="left">Tim</th><th>Grup</th><th>Main</th><th>Poin</th><th>Selisih Gol</th><th>Kuning</th><th>Merah</th><th>Status</th></tr></thead><tbody class="text-emerald-100">' +
         baris.map(({ k, g, r }) => {
-          const s = st[k], kt = kartuTim(teams[k].name), lolos = semua && r < 2;
+          const s = statRunnerUp(cat, st, k), kt = kartuTim(teams[k].name), lolos = semua && r < 2;
           return '<tr class="' + (lolos ? 'rank1' : '') + '"><td>' + (r + 1) + '</td>' +
             '<td class="left"><button class="team-link inline-flex items-center gap-2" onclick="openTeam(' + k + ')">' +
             '<img class="mini-logo" style="width:24px;height:24px;padding:2px" src="' + logoUrl(teams[k].logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + hl(teams[k].name) + '</button></td>' +
-            '<td>' + g + '</td><td>' + s.p + '</td><td>' + (s.gf - s.ga) + '</td><td>' + kotak(kt.y, 'bg-yellow-400') + '</td><td>' + kotak(kt.r, 'bg-red-500') + '</td>' +
+            '<td>' + g + '</td><td>' + s.p + (s.dibuang != null ? '<sup class="text-accent" title="Hasil lawan ' + esc(teams[s.dibuang].name) + ' (peringkat terakhir) tidak dihitung">*</sup>' : '') + '</td><td class="font-bold">' + s.pts + '</td><td>' + (s.gf - s.ga) + '</td><td>' + kotak(kt.y, 'bg-yellow-400') + '</td><td>' + kotak(kt.r, 'bg-red-500') + '</td>' +
             '<td>' + (lolos ? '<span class="text-accent font-bold">Lolos 8 Besar</span>' : semua ? '<span class="text-emerald-400">Tersingkir</span>' : '<span class="italic text-emerald-400">Sementara</span>') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     }
