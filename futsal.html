@@ -773,6 +773,7 @@
           // kalau pasangan berubah (hasil babak sebelumnya dikoreksi), skor lama dibuang
           if (m._pair !== undefined && m._pair !== key) {
             m.score = '-';
+            delete m._dbConfirmed; delete m.kaCards; delete m.kbCards;
             ['ga', 'gb', 'oga', 'ogb', 'wo', 'penang'].forEach((k) => { delete m[k]; });
           }
           m._pair = key;
@@ -791,31 +792,37 @@
     // grup dianggap selesai kalau semua pertandingannya sudah ada skor (3 kali main per tim, grup 5 tim 4 kali)
     function groupDone(cat, g) {
       const ms = DATA[cat].matches.filter((x) => x.group === g);
-      return ms.length > 0 && ms.every((x) => parseScore(x));
+      const n = DATA[cat].teams.filter((t,i) => groupOf(cat,i) === g).length;
+      return ms.length === n*(n-1)/2 && n > 1 && ms.every(x => x._dbConfirmed && parseScore(x));
     }
     // Statistik runner-up: pertandingan melawan peringkat terakhir Grup F dikeluarkan.
     function statistikRU(cat, st, k) {
-      const s = {...st[k]}, kt = kartuTim(DATA[cat].teams[k].name);
-      s.y = null; s.r = kt.r;
+      const s = {...st[k]};
+      s.y = null;
       const ms = DATA[cat].matches.filter(m => !m.src && (m.a === k || m.b === k) && parseScore(m));
       const cards = m => m.a === k ? m.kaCards : m.kbCards;
-      if (ms.length && ms.every(m => cards(m) != null)) s.y = ms.reduce((v,m) => v + cards(m),0);
-      if (groupOf(cat,k) !== 'F') return s;
-      const ids = sortedGroup(cat,'F',st);
-      if (ids.length !== 5 || !groupDone(cat,'F')) return s;
-      const last = ids[4];
-      ms.filter(m => m.a === last || m.b === last).forEach(m => {
-        const r = resultOf(m,k);
-        s.p--; s.gf -= r.me; s.ga -= r.op; if(r.k === 'M') s.w--; else if(r.k === 'S') s.d--; else s.l--;
-        s.pts -= r.k === 'M' ? 3 : r.k === 'S' ? 1 : 0;
-        s.y = s.y == null || cards(m) == null ? null : Math.max(0,s.y-cards(m));
-      });
+      let dihitung = ms;
+      if (groupOf(cat,k) === 'F') {
+        const ids = sortedGroup(cat,'F',st);
+        if (ids.length === 5 && groupDone(cat,'F') && !grupTidakPasti(cat,'F',st)) {
+          const last = ids[4];
+          const dibuang = ms.filter(m => m.a === last || m.b === last);
+          dihitung = ms.filter(m => !dibuang.includes(m));
+          dibuang.forEach(m => {
+            const r = resultOf(m,k);
+            s.p--; s.gf -= r.me; s.ga -= r.op;
+            if (r.k === 'M') s.w--; else if (r.k === 'S') s.d--; else s.l--;
+            s.pts -= r.k === 'M' ? 3 : r.k === 'S' ? 1 : 0;
+          });
+        }
+      }
+      s.y = dihitung.length && dihitung.every(m => cards(m) != null) ? dihitung.reduce((v,m) => v + cards(m),0) : null;
       return s;
     }
     function bandingRunnerUp(cat, st, x, y) {
       const a = statistikRU(cat,st,x), b = statistikRU(cat,st,y);
       return b.pts-a.pts || (b.gf-b.ga)-(a.gf-a.ga) ||
-        (a.y == null || b.y == null ? 0 : a.y-b.y) || DATA[cat].teams[x].name.localeCompare(DATA[cat].teams[y].name);
+        ((a.y ?? Infinity) === (b.y ?? Infinity) ? 0 : (a.y ?? Infinity)-(b.y ?? Infinity)) || DATA[cat].teams[x].name.localeCompare(DATA[cat].teams[y].name);
     }
     function ruBelumPasti(cat,st,ids) {
       return ids.some((k,i) => ids.some((j,n) => {
@@ -920,8 +927,8 @@
       if (!baris.length) return '';
       return '<div class="bg-secondary/50 border border-accent/40 rounded-2xl p-4 md:p-5 backdrop-blur-sm overflow-x-auto">' +
         '<h3 class="text-accent font-bold mb-1"><i class="fas fa-ranking-star mr-2"></i>Peringkat Runner Up Terbaik</h3>' +
-        '<p class="text-emerald-300 text-xs mb-3">Peringkat 2 dari tiap grup. 2 terbaik lolos ke 8 Besar, diurutkan dari poin terbanyak, selisih gol terbesar, lalu kartu kuning paling sedikit. Hasil melawan peringkat 5 Grup F tidak dihitung.' +
-        (semua ? '' : ' <span class="italic">Masih sementara: grup belum selesai atau data kartu penentu belum lengkap atau seluruh kriteria masih sama.</span>') + '</p>' +
+        '<p class="text-emerald-300 text-xs mb-3">Peringkat 2 dari tiap grup. 2 terbaik lolos ke 8 Besar, diurutkan dari poin terbanyak, selisih gol terbesar, lalu kartu kuning paling sedikit. Setelah Grup F selesai, hasil melawan peringkat 5 tidak dihitung untuk runner-up terbaik (poin, gol, kartu).' +
+        (semua ? '' : ' <span class="italic">Masih sementara: hasil semua laga belum terverifikasi dari database, data kartu penentu belum lengkap, atau seluruh kriteria masih sama.</span>') + '</p>' +
         '<table class="futsal-table w-full min-w-[560px] text-sm"><thead><tr><th>#</th><th class="left">Tim</th><th>Grup</th><th>Main</th><th>Poin</th><th>Selisih Gol</th><th>Kuning</th><th>Status</th></tr></thead><tbody class="text-emerald-100">' +
         baris.map(({ k, g, r }) => {
           const s = statistikRU(cat,st,k), lolos = semua && r < 2;
@@ -950,7 +957,7 @@
     function groupsOf(cat) {
       return [...new Set(DATA[cat].teams.map((t, i) => groupOf(cat, i)).filter(Boolean))].sort();
     }
-    // urutan klasemen: poin, selisih gol, gol masuk, lalu nama
+    // Urutan klasemen: poin, selisih gol, kartu kuning; nama hanya urutan tampilan.
     function kartuGrup(cat,k) {
       const ms = DATA[cat].matches.filter(m => !m.src && (m.a === k || m.b === k) && parseScore(m));
       const cards = ms.map(m => m.a === k ? m.kaCards : m.kbCards);
@@ -966,7 +973,7 @@
       return ids.sort((x, y) =>
         st[y].pts - st[x].pts ||
         (st[y].gf - st[y].ga) - (st[x].gf - st[x].ga) ||
-        (kartuGrup(cat,x) == null || kartuGrup(cat,y) == null ? 0 : kartuGrup(cat,x) - kartuGrup(cat,y)) ||
+        ((kartuGrup(cat,x) ?? Infinity) === (kartuGrup(cat,y) ?? Infinity) ? 0 : (kartuGrup(cat,x) ?? Infinity) - (kartuGrup(cat,y) ?? Infinity)) ||
         teams[x].name.localeCompare(teams[y].name));
     }
     function resultOf(m, i) {
@@ -1112,13 +1119,13 @@
         return '<div class="bg-secondary/50 border border-emerald-700 rounded-2xl p-4 md:p-5 backdrop-blur-sm overflow-x-auto">' +
           '<h3 class="text-accent font-bold mb-3"><i class="fas fa-layer-group mr-2"></i>Grup ' + g + '</h3>' +
           '<table class="futsal-table w-full min-w-[860px] text-sm"><thead><tr>' +
-          '<th>#</th><th class="left">Tim</th><th>Main</th><th>Menang</th><th>Seri</th><th>Kalah</th><th>Gol Masuk</th><th>Gol Kemasukan</th><th>Selisih Gol</th><th>Poin</th><th>Kuning</th><th>Merah</th></tr></thead><tbody class="text-emerald-100">' +
+          '<th>#</th><th class="left">Tim</th><th>Main</th><th>Menang</th><th>Seri</th><th>Kalah</th><th>Gol Masuk</th><th>Gol Kemasukan</th><th>Selisih Gol</th><th>Poin</th><th>Kuning Grup</th><th>Merah Turnamen</th></tr></thead><tbody class="text-emerald-100">' +
           shown.map(({ k, r }) => {
             const s = st[k], kt = kartuTim(teams[k].name);
             return '<tr class="' + (r === 0 && s.p > 0 ? 'rank1' : '') + '"><td>' + (r + 1) + '</td>' +
               '<td class="left"><button class="team-link inline-flex items-center gap-2" onclick="openTeam(' + k + ')">' +
               '<img class="mini-logo" style="width:24px;height:24px;padding:2px" src="' + logoUrl(teams[k].logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + hl(teams[k].name) + '</button></td>' +
-              '<td>' + s.p + '</td><td>' + s.w + '</td><td>' + s.d + '</td><td>' + s.l + '</td><td>' + s.gf + '</td><td>' + s.ga + '</td><td>' + (s.gf - s.ga) + '</td><td class="pts">' + s.pts + '</td><td>' + kotak(kt.y, 'bg-yellow-400') + '</td><td>' + kotak(kt.r, 'bg-red-500') + '</td></tr>';
+              '<td>' + s.p + '</td><td>' + s.w + '</td><td>' + s.d + '</td><td>' + s.l + '</td><td>' + s.gf + '</td><td>' + s.ga + '</td><td>' + (s.gf - s.ga) + '</td><td class="pts">' + s.pts + '</td><td>' + (kartuGrup(currentCat,k) == null ? '—' : kotak(kartuGrup(currentCat,k), 'bg-yellow-400')) + '</td><td>' + kotak(kt.r, 'bg-red-500') + '</td></tr>';
           }).join('') +
           '</tbody></table></div>';
       }).join('');
@@ -1204,18 +1211,27 @@
     /* ===== MODAL TIM ===== */
     function statsHtml(i) {
       const { teams } = DATA[currentCat];
-      const st = calcStats(currentCat), me = st[i], g = groupOf(currentCat, i), kt = kartuTim(teams[i].name);
+      const st = calcStats(currentCat), asli = st[i], g = groupOf(currentCat, i), kt = kartuTim(teams[i].name);
+      // Angka utama pada detail runner-up Grup F harus sama dengan tabel runner-up terbaik.
+      const runnerF = g === 'F' && sortedGroup(currentCat, g, st)[1] === i;
+      const ru = runnerF ? statistikRU(currentCat, st, i) : null;
+      const normalisasi = ru && ru.p < asli.p;
+      const me = normalisasi ? ru : asli;
+      const judulPoin = normalisasi ? 'Poin Seleksi Runner-up' : 'Poin' + (g ? ' · Grup ' + g : '');
+      const catatanPoin = normalisasi
+        ? '<p class="text-emerald-200 text-xs mt-2">Poin asli Grup F: ' + asli.pts + ' · ' + asli.p + ' laga. Hasil melawan ' + esc(teams[sortedGroup(currentCat,g,st)[4]].name) + ' (peringkat 5) tidak dihitung dalam seleksi runner-up.</p>'
+        : runnerF ? '<p class="text-emerald-300 text-xs mt-2">Poin grup sementara; normalisasi menunggu hasil Grup F terverifikasi dan peringkat kelima pasti.</p>' : '';
       const cell = (label, val) => '<div class="bg-secondary/50 border border-emerald-700 rounded-lg py-2 text-center"><div class="text-white font-bold">' + val + '</div><div class="text-emerald-300 text-[11px] uppercase tracking-wide">' + label + '</div></div>';
       let h = '<div class="bg-secondary/50 border border-accent/60 rounded-xl p-4 text-center">' +
-        '<div class="text-emerald-300 text-xs uppercase tracking-wider">Poin' + (g ? ' · Grup ' + g : '') + '</div>' +
-        '<div class="text-5xl font-bold text-accent leading-tight">' + me.pts + '</div></div>' +
+        '<div class="text-emerald-300 text-xs uppercase tracking-wider">' + judulPoin + '</div>' +
+        '<div class="text-5xl font-bold text-accent leading-tight">' + me.pts + '</div>' + catatanPoin + '</div>' +
         '<div class="grid grid-cols-3 gap-2">' +
-        cell('Main', me.p) + cell('Menang', me.w) + cell('Seri', me.d) + cell('Kalah', me.l) + cell('Gol Masuk', me.gf) + cell('Gol Kemasukan', me.ga) + cell('Selisih Gol', me.gf - me.ga) + cell('Kartu Kuning', kt.y) + cell('Kartu Merah', kt.r) + '</div>';
+        cell('Main', me.p) + cell('Menang', me.w) + cell('Seri', me.d) + cell('Kalah', me.l) + cell('Gol Masuk', me.gf) + cell('Gol Kemasukan', me.ga) + cell('Selisih Gol', me.gf - me.ga) + cell(normalisasi ? 'Kuning Seleksi' : 'Kartu Kuning', normalisasi ? (me.y ?? '—') : kt.y) + cell('Merah Turnamen', kt.r) + '</div>';
       if (g) {
         const ids = sortedGroup(currentCat, g, st);
         h += '<div class="bg-secondary/50 border border-emerald-700 rounded-xl overflow-hidden"><div class="px-4 py-2 text-xs text-accent font-semibold uppercase tracking-wider border-b border-emerald-700">Klasemen Grup ' + g + '</div>' +
           '<table class="w-full text-xs"><thead class="text-emerald-300"><tr><th class="py-1.5 pl-3">#</th><th class="text-left">Tim</th><th>Main</th><th>Selisih Gol</th><th>Poin</th><th>Kuning</th><th class="pr-3">Merah</th></tr></thead><tbody>' +
-          ids.map((k, r) => '<tr class="' + (k === i ? 'bg-accent/20 font-bold text-white' : 'text-emerald-100') + '"><td class="text-center py-1.5 pl-3">' + (r + 1) + '</td><td class="text-left"><span class="inline-flex items-center gap-2"><img class="mini-logo" style="width:22px;height:22px;padding:2px" src="' + logoUrl(teams[k].logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + esc(teams[k].name) + '</span></td><td class="text-center">' + st[k].p + '</td><td class="text-center">' + (st[k].gf - st[k].ga) + '</td><td class="text-center">' + st[k].pts + '</td><td class="text-center">' + kartuTim(teams[k].name).y + '</td><td class="text-center pr-3">' + kartuTim(teams[k].name).r + '</td></tr>').join('') +
+          ids.map((k, r) => '<tr class="' + (k === i ? 'bg-accent/20 font-bold text-white' : 'text-emerald-100') + '"><td class="text-center py-1.5 pl-3">' + (r + 1) + '</td><td class="text-left"><span class="inline-flex items-center gap-2"><img class="mini-logo" style="width:22px;height:22px;padding:2px" src="' + logoUrl(teams[k].logo) + '" alt="" loading="lazy" onerror="logoErr(this)">' + esc(teams[k].name) + '</span></td><td class="text-center">' + st[k].p + '</td><td class="text-center">' + (st[k].gf - st[k].ga) + '</td><td class="text-center">' + st[k].pts + '</td><td class="text-center">' + (kartuGrup(currentCat,k) ?? '—') + '</td><td class="text-center pr-3">' + kartuTim(teams[k].name).r + '</td></tr>').join('') +
           '</tbody></table></div>';
       }
       return h + '<p class="text-emerald-400 text-[11px]">Poin dihitung otomatis dari skor: menang 3, seri 1, kalah 0.</p>';
@@ -1230,6 +1246,9 @@
       const mine = m.a === i ? m.ga : m.gb;
       const og = m.a === i ? m.oga : m.ogb;
       const label = { M: 'Menang +3', S: 'Seri +1', K: 'Kalah +0' };
+      const st = currentCat !== 'SD' && groupOf(currentCat,i) === 'F' ? calcStats(currentCat) : null;
+      const ids = st ? sortedGroup(currentCat,'F',st) : [];
+      const dikeluarkan = !m.src && ids[1] === i && ids.length === 5 && statistikRU(currentCat,st,i).p < st[i].p && oi === ids[4];
       let scorers = '';
       if (r && ((mine && mine.length) || og)) {
         scorers = '<div class="text-xs text-emerald-200 mt-2"><i class="fas fa-futbol text-accent mr-1"></i>' +
@@ -1246,6 +1265,7 @@
         '<span><i class="fas fa-location-dot mr-1"></i>' + m.venue + '</span>' +
         (m.stage ? '<span class="res res-S">' + esc(m.stage) + '</span>' : '') +
         (r ? '<span class="res res-' + r.k + '">' + label[r.k] + '</span>' : '') +
+        (dikeluarkan ? '<span class="res res-S">Tidak dihitung untuk seleksi runner-up</span>' : '') +
         (m.wo ? '<span class="res res-K">WO: ' + esc(m.wo) + '</span>' : '') + '</div>' + scorers + '</div>';
     }
 
@@ -1309,10 +1329,13 @@
         d.hasil.forEach((h) => {
           const ia = idx[kn(h.a)], ib = idx[kn(h.b)];
           if (ia === undefined || ib === undefined) return;
-          const cand = matches.filter((m) => m.a != null && ((m.a === ia && m.b === ib) || (m.a === ib && m.b === ia)));
-          const m = cand.length > 1 ? (cand.find((x) => x.time.slice(0, 5) === h.jam) || cand[0]) : cand[0];
+          const hari = {'12 Des':'Sabtu','13 Des':'Minggu','14 Des':'Senin','15 Des':'Selasa','16 Des':'Rabu','17 Des':'Kamis'}[h.hari];
+          const venue = {SGH:'Indoor',WTC:'Outdoor'}[h.lapangan];
+          const cand = matches.filter(m => m.a != null && ((m.a === ia && m.b === ib) || (m.a === ib && m.b === ia)) && (!hari || m.date === hari) && (!venue || m.venue === venue) && (!h.jam || m.time.slice(0,5) === h.jam));
+          const m = cand.length === 1 ? cand[0] : null;
           if (!m) { tidakCocok.push(h.laga); return; }
 
+          m._dbConfirmed = true;
           const lurus = m.a === ia;
           // API publik dapat mengirim jumlah kartu kuning tiap sisi (kuningA, kuningB).
           const ca = h.kuningA, cb = h.kuningB;
@@ -1322,8 +1345,8 @@
           ['ga', 'gb', 'oga', 'ogb', 'wo', 'penang'].forEach((k) => { delete m[k]; });
           const ga = lurus ? h.ga : h.gb, gb = lurus ? h.gb : h.ga;
           const oga = lurus ? h.oga : h.ogb, ogb = lurus ? h.ogb : h.oga;
-          if (ga.length) m.ga = ga;
-          if (gb.length) m.gb = gb;
+          if (Array.isArray(ga) && ga.length) m.ga = ga;
+          if (Array.isArray(gb) && gb.length) m.gb = gb;
           if (oga) m.oga = oga;
           if (ogb) m.ogb = ogb;
           if (h.wo) { const iw = idx[kn(h.wo)]; if (iw !== undefined) m.wo = teams[iw].name; }
@@ -1332,7 +1355,10 @@
       });
     }
 
+    // Simpan data cadangan asli; setiap refresh rekonstruksi hasil agar pembatalan WO/koreksi tidak menyisakan skor lama.
+    const CADANGAN_MATCH = Object.fromEntries(Object.entries(DATA).map(([cat,v]) => [cat, JSON.stringify(v.matches)]));
     function terapkanDatabase(d) {
+      for (const cat of Object.keys(DATA)) DATA[cat].matches = JSON.parse(CADANGAN_MATCH[cat]);
       let tidakCocok = [];
       // top skor & kartu: tim yang sudah terdaftar di database memakai data database
       const perTim = {};
