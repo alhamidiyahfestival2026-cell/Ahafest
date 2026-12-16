@@ -626,6 +626,13 @@
        Contoh: { "QF1": "SDN BEJI 3" }  (id pertandingan : nama tim persis seperti di DATA) */
     const PEMENANG_MANUAL = {};
     /* pemenang adu penalti: dari database (diisi panitia di admin) atau manual di atas */
+    const gugurPen=m=>!!m.src || /^M\d+$/.test(m.id||'');
+    function teksPen(m,balik=false) {
+      const nama=penName(m);
+      if(!nama) return 'Menunggu adu penalti';
+      const nilai=m.penSkor ? (balik?[...m.penSkor].reverse():m.penSkor).join('–')+' · ' : '';
+      return 'Penalti '+nilai+esc(nama)+' menang';
+    }
     const penName = (m) => m.penang || PEMENANG_MANUAL[m.id] || '';
 
     /* total kartu per tim (dari KARTU) */
@@ -822,7 +829,7 @@ function tiketRunner(grup) {
           if (m._pair !== undefined && m._pair !== key) {
             m.score = '-';
             delete m._dbConfirmed; delete m.kaCards; delete m.kbCards;
-            ['ga', 'gb', 'oga', 'ogb', 'wo', 'penang'].forEach((k) => { delete m[k]; });
+            ['ga', 'gb', 'oga', 'ogb', 'wo', 'penang', 'penSkor'].forEach((k) => { delete m[k]; });
           }
           m._pair = key;
           if (both) { m.a = ks[0]; m.b = ks[1]; } else { delete m.a; delete m.b; }
@@ -877,18 +884,18 @@ function tiketRunner(grup) {
     }
     function baganKartu(cat, m, sorot) {
       const sc = parseScore(m), A = baganInfo(cat, m, 0), B = baganInfo(cat, m, 1);
-      const wA = sc && sc[0] > sc[1], wB = sc && sc[1] > sc[0];
+      const wA = sc && winnerIdx(cat,m,false)===m.a, wB = sc && winnerIdx(cat,m,false)===m.b;
       const sisi = (x, w, kanan) => '<div class="flex-1 min-w-0 text-sm break-words ' + (kanan ? 'text-right' : 'text-left') + '">' +
         (x.i != null
           ? '<button class="team-link ' + (w ? 'win' : '') + '" onclick="openTeam(' + x.i + ')">' + hl(x.n) + '</button>'
           : '<span class="text-emerald-300 italic text-xs">' + esc(x.n) + '</span>') + '</div>';
-      const seri = m.src && sc && sc[0] === sc[1];
+      const seri = gugurPen(m) && sc && sc[0] === sc[1];
       return '<div class="bg-secondary/50 border ' + (sorot ? 'border-accent/70' : 'border-emerald-700') + ' rounded-xl p-3">' +
         '<div class="flex justify-between gap-2 text-[11px] text-emerald-300 mb-2"><span class="font-semibold text-accent">' + esc(m.stage || ('Babak 1 · ' + m.id)) + '</span>' +
         '<span>' + m.date + ' · ' + m.time + '</span></div>' +
         '<div class="flex items-center gap-3">' + sisi(A, wA, false) +
         '<div class="score-cell whitespace-nowrap">' + (sc ? sc[0] + ' - ' + sc[1] : 'vs') + '</div>' + sisi(B, wB, true) + '</div>' +
-        (seri ? '<div class="text-center mt-2"><span class="res res-S">' + (penName(m) ? 'Menang adu penalti: ' + esc(penName(m)) : 'Seri · menunggu hasil adu penalti') + '</span></div>' : '') +
+        (seri ? '<div class="text-center mt-2"><span class="res res-S">' + teksPen(m) + '</span></div>' : '') +
         (m.note ? '<div class="text-center text-emerald-300 text-[11px] mt-2">' + esc(m.note) + '</div>' : '') + '</div>';
     }
     const baganAda = (cat, m) => !norm(query) || matchesQuery((m.stage || '') + ' ' + [0, 1].map((s) => baganInfo(cat, m, s).n).join(' '));
@@ -1094,7 +1101,7 @@ function tiketRunner(grup) {
       }
       body.innerHTML = rows.map(({ m, n }) => {
         const sc = m.text ? null : parseScore(m);
-        const winA = sc && sc[0] > sc[1], winB = sc && sc[1] > sc[0];
+        const winA = sc && winnerIdx(currentCat,m,false)===m.a, winB = sc && winnerIdx(currentCat,m,false)===m.b;
         return '<tr><td>' + n + '</td><td>' + m.date + '</td><td>' + m.time + '</td><td>' +
           (m.text
             ? hl(m.text)
@@ -1103,7 +1110,7 @@ function tiketRunner(grup) {
                 (m.stage ? '<span class="text-accent text-xs font-semibold">' + m.stage + '</span>' : '') +
                 sisi(m, 0, winA) + '<span class="text-emerald-300 text-xs">vs</span>' + sisi(m, 1, winB) +
               '</div>' + (m.note ? '<div class="text-emerald-300 text-xs mt-1">' + esc(m.note) + '</div>' : '')) +
-          '</td><td class="' + (sc ? 'score-cell' : '') + '">' + m.score + (m.wo ? ' <span class="res res-K" title="' + esc(m.wo) + ' WO">WO</span>' : '') + (m.src && sc && sc[0] === sc[1] ? ' <span class="res res-S">' + (penName(m) ? 'Pen: ' + esc(penName(m)) : 'Adu penalti') + '</span>' : '') + '</td><td>' + m.venue + '</td></tr>';
+          '</td><td class="' + (sc ? 'score-cell' : '') + '">' + m.score + (m.wo ? ' <span class="res res-K" title="' + esc(m.wo) + ' WO">WO</span>' : '') + (gugurPen(m) && sc && sc[0] === sc[1] ? ' <span class="res res-S">' + teksPen(m) + '</span>' : '') + '</td><td>' + m.venue + '</td></tr>';
       }).join('');
     }
 
@@ -1250,6 +1257,7 @@ function tiketRunner(grup) {
       if (dikeluarkan || m.src || currentCat==='SD') {
         label.M='Menang'; label.S='Seri'; label.K='Kalah';
       }
+      if(r && r.k==='S' && gugurPen(m)) label.S=teksPen(m,m.b===i);
       let scorers = '';
       if (r && ((mine && mine.length) || og)) {
         scorers = '<div class="text-xs text-emerald-200 mt-2"><i class="fas fa-futbol text-accent mr-1"></i>' +
@@ -1343,7 +1351,7 @@ function tiketRunner(grup) {
           m.kaCards = Number.isFinite(lurus ? ca : cb) ? (lurus ? ca : cb) : null;
           m.kbCards = Number.isFinite(lurus ? cb : ca) ? (lurus ? cb : ca) : null;
           m.score = (lurus ? h.sa : h.sb) + ' - ' + (lurus ? h.sb : h.sa);
-          ['ga', 'gb', 'oga', 'ogb', 'wo', 'penang'].forEach((k) => { delete m[k]; });
+          ['ga', 'gb', 'oga', 'ogb', 'wo', 'penang', 'penSkor'].forEach((k) => { delete m[k]; });
           const ga = lurus ? h.ga : h.gb, gb = lurus ? h.gb : h.ga;
           const oga = lurus ? h.oga : h.ogb, ogb = lurus ? h.ogb : h.oga;
           if (Array.isArray(ga) && ga.length) m.ga = ga;
@@ -1351,7 +1359,14 @@ function tiketRunner(grup) {
           if (oga) m.oga = oga;
           if (ogb) m.ogb = ogb;
           if (h.wo) { const iw = idx[kn(h.wo)]; if (iw !== undefined) m.wo = teams[iw].name; }
-          if (h.pen) { const ip = idx[kn(h.pen)]; if (ip !== undefined) m.penang = teams[ip].name; }
+          if (gugurPen(m) && h.pen && h.sa===h.sb && !h.wo) {
+            const ip=idx[kn(h.pen)];
+            if(ip===ia || ip===ib){
+              m.penang=teams[ip].name;
+              if(Array.isArray(h.penSkor) && h.penSkor.length===2 && h.penSkor.every(n=>Number.isInteger(n)&&n>=0))
+                m.penSkor=lurus?h.penSkor:[...h.penSkor].reverse();
+            }
+          }
         });
       });
     }
